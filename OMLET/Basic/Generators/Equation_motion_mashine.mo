@@ -3,7 +3,7 @@ model Equation_motion_mashine
   outer SysData sysData;
 
   // PQ-diagram parameter
-  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.TVV_500_2;
+  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.PQ_without_limits;
 
    parameter Boolean inService_G = true "Generator topological condition"
   annotation(Dialog(tab="General"));
@@ -13,6 +13,8 @@ model Equation_motion_mashine
    annotation(Dialog(tab="General"));
    parameter Real Kd=5 "damping coefficient"
   annotation(Dialog(tab="Synchronous machine"));
+  parameter Boolean Q_limit_cond = true "Q-limits on(off)"
+  annotation(Dialog(tab="General"));
 
   //------------------------------------------------------------------------------------
   parameter Real Sbaz=sysData.Sbaz "Bazis power, MWA"
@@ -95,6 +97,19 @@ model Equation_motion_mashine
   parameter Real Ut_pu(fixed=false) "stator voltage, p.u.";
   parameter Real Pg_pu(fixed=false) "Active power, p.u.";
   parameter Real Qg_pu(fixed=false) "Reactive power, p.u.";
+
+   Real Delta_OEL(start = Ut_pu - 1.0);
+  Real Delta_UEL(start = 0.0);
+  Real U_ref_unclamped;
+  Real U_ref_effect;
+  Real error_Q_max;
+
+  parameter Real Ti_q = 3.0 "Intagrator time constant, s";
+  parameter Real Delta_U_max = 0.15 "Maximum permissible setpoint offset, p.u.";
+  parameter Real U_min_limit = 0.85 "The absolute minimum setting of the exciter, p.u.";
+  parameter Real U_max_limit = 1.15 "The absolute maximum of the exciter setpoint, p.u.";
+  parameter Real Kp_q = 0.15 "Unloading force coefficient, p.u.";
+
   OMLET.Interfaces.Pin_v2 Stator_pin annotation (extent=[68,-8; 88,12],
       Placement(transformation(extent={{90,-10},{110,10}}, rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
@@ -154,6 +169,30 @@ equation
     pq_table.P_min,
     pq_table.Qmin,
     P_clipped_min);
+
+  // Realization of PQ-limits
+
+  // 1. Upper limt (OEL): hold Delta_OEL in range [0, Delta_U_max]
+  if (Delta_OEL <= 0.0 and (Qgen - Qmax) < 0.0) or (Delta_OEL >= Delta_U_max and (Qgen - Qmax) > 0.0) then
+    der(Delta_OEL) = 0.0;
+  else
+    der(Delta_OEL) = ((Qgen - Qmax) / Sbaz) / Ti_q;
+  end if;
+
+  // 2. Lower limit (UEL): hold Delta_UEL in range [-Delta_U_max, 0]
+  if (Delta_UEL >= 0.0 and (Qgen - Qmin) > 0.0) or (Delta_UEL <= -Delta_U_max and (Qgen - Qmin) < 0.0) then
+    der(Delta_UEL) = 0.0;
+  else
+    der(Delta_UEL) = ((Qgen - Qmin) / Sbaz) / Ti_q;
+  end if;
+
+  error_Q_max = max(0.0, (Qgen - Qmax) / Sbaz);
+
+  // 3. Intermediate set calculation
+  U_ref_unclamped = Ut_pu - (Delta_OEL + Kp_q * error_Q_max) - Delta_UEL;
+
+  // 4. Strict clamp (protection of loosing synchronism)
+  U_ref_effect = if Q_limit_cond then max(U_min_limit, min(U_max_limit, U_ref_unclamped)) else Ut_pu;
 
   Tj = Tj_p*Pnom/Sbaz;
 

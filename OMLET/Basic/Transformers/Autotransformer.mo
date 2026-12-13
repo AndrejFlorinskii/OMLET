@@ -2,9 +2,10 @@
 model Autotransformer
   outer SysData sysData;
 
+  parameter Boolean inService = true "Autotransformer topological condition"
+  annotation(Dialog(tab="General"));
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA"
   annotation(Dialog(tab="General"));
-  Real kt_hm "transformation coeffitient high - middle voltage, p.u.";
   parameter Real k_step=0.015 "OLTC step"
   annotation(Dialog(tab="OLTC"));
   parameter Integer n_step=0 "current OLTC position"
@@ -15,17 +16,19 @@ model Autotransformer
   annotation(Dialog(tab="General"));
   parameter Real Unom_LV=10 "Nominal transformer voltage, kV"
   annotation(Dialog(tab="General"));
-  parameter Real Rline_HV=0.001 "Active resistance of high voltage side, Ω"
+  parameter Real Rtrans_HV=1 "Active resistance of high voltage side, Ω"
   annotation(Dialog(tab="3‑ray model parameters"));
-  parameter Real Xline_HV=0.01 "Reactance of of high voltage side, Ω"
+  parameter Real Xtrans_HV=50 "Reactance of of high voltage side, Ω"
   annotation(Dialog(tab="3‑ray model parameters"));
-  parameter Real Rline_MV=0.001 "Active resistance of middle voltage side, Ω"
+  parameter Real Rtrans_MV=1 "Active resistance of middle voltage side, Ω"
   annotation(Dialog(tab="3‑ray model parameters"));
-  parameter Real Xline_MV=0.01 "Reactance of middle voltage side, Ω"
+  parameter Real Xtrans_MV=-5 "Reactance of middle voltage side, Ω"
   annotation(Dialog(tab="3‑ray model parameters"));
-  parameter Real Rline_LV=0.001 "Active resistance of low voltage side, Ω"
+  parameter Real Rtrans_LV=3 "Active resistance of low voltage side, Ω"
   annotation(Dialog(tab="3‑ray model parameters"));
-  parameter Real Xline_LV=0.01 "Reactance of low voltage side, Ω"
+  parameter Real Xtrans_LV=200 "Reactance of low voltage side, Ω"
+  annotation(Dialog(tab="3‑ray model parameters"));
+  parameter Real Btrans=40 "Reactive conductivity of high voltage side, mkS"
   annotation(Dialog(tab="3‑ray model parameters"));
   //---------------------------------------------
   parameter Real TtOff=1000 "Time of transformer disconnection, s"
@@ -34,10 +37,16 @@ model Autotransformer
   annotation(Dialog(tab="General"));
   parameter Real Koff=100000 "Degree of transformer disconnection, s"
   annotation(Dialog(tab="General"));
-
   parameter Boolean displayPowerFlow=true "Display power flow"
   annotation(Dialog(tab="General"));
   //---------------------------------------------
+  Real kt_hm "transformation coeffitient high - middle voltage, p.u.";
+
+protected
+  parameter Real R_off = 1000000
+  annotation(Dialog(tab="G-model parameters"));
+  parameter Real G_off = 1e-5 "transverse grounding conductivity, p.u."
+  annotation(Dialog(tab="G-model parameters"));
 
   Real U1d_HV "D-axis voltage at the beginning of HV side";
   Real U1q_HV "Q-axis voltage at the beginning of HV side";
@@ -51,13 +60,28 @@ model Autotransformer
   Real U2q_MV "Q-axis voltage at the end of MV side";
   Real U2d_LV "D-axis voltage at the end of LV side";
   Real U2q_LV "Q-axis voltage at the end of LV side";
-  Real I12d_HV "D-axis current in the middle of HV side";
-  Real I12q_HV "Q-axis current in the middle of HV side";
+  Real I1d_HV "D-axis current at the beginning of HV side";
+  Real I1q_HV "Q-axis current at the beginning of HV side";
+  Real I2d_HV "D-axis current at the end of HV side";
+  Real I2q_HV "Q-axis current at the end of HV side";
+  Real Idl_HV "D-axis inductive current of HV side";
+  Real Iql_HV "Q-axis inductive current of HV side";
   Real I12d_MV "D-axis current in the middle of MV side";
   Real I12q_MV "Q-axis current in the middle of MV side";
   Real I12d_LV "D-axis current in the middle of LV side";
   Real I12q_LV "Q-axis current in the middle of LV side";
-  Real I12m_HV "Full current in the middle of HV side";
+
+  Real RL_HV "actual active resistance of HV side";
+  Real RL_MV "actual active resistance of MV side";
+  Real RL_LV "actual active resistance of LV side";
+  Real XL_HV "actual reactive resistance of HV side";
+  Real XL_MV "actual reactive resistance of MV side";
+  Real XL_LV "actual reactive resistance of LV side";
+  Real Bt_HV "actual reactive conductivity of HV side";
+  Real G_gnd_HV "calculation grounding conductivity";
+
+public
+  Real I2m_HV "Full current in the middle of HV side";
   Real I12m_MV "Full current in the middle of MV side";
   Real I12m_LV "Full current in the middle of LV side";
   Real U1m_HV "Full voltage at the beginning of HV side";
@@ -78,12 +102,7 @@ model Autotransformer
   Real Q2_HV "reactive power at the end of HV side";
   Real Q2_MV "reactive power at the end of MV side";
   Real Q2_LV "reactive power at the end of LV side";
-  Real RL_HV "actual active resistance of HV side";
-  Real RL_MV "actual active resistance of MV side";
-  Real RL_LV "actual active resistance of LV side";
-  Real XL_HV "actual reactive resistance of HV side";
-  Real XL_MV "actual reactive resistance of MV side";
-  Real XL_LV "actual reactive resistance of LV side";
+
 
   OMLET.Interfaces.Pin_v2 HV_pin annotation (
     extent=[-88,0; -68,20],
@@ -105,18 +124,28 @@ equation
   kt_hm = 1.0 + k_step*n_step;
 
   // the algorithm of triping transmission line
-  RL_HV = if time >= TtOff and time < TtOff + dTtOff then Koff*Rline_HV*Sbaz/Unom_HV^(2) else Rline_HV*Sbaz/Unom_HV^(2);
-  XL_HV = if time >= TtOff and time < TtOff + dTtOff then Koff*Xline_HV*Sbaz/Unom_HV^(2) else Xline_HV*Sbaz/Unom_HV^(2);
-  RL_MV = if time >= TtOff and time < TtOff + dTtOff then Koff*Rline_MV*kt_hm^(2)*Sbaz/Unom_HV^(2) else Rline_MV*kt_hm^(2)*Sbaz/Unom_HV^(2);
-  XL_MV = if time >= TtOff and time < TtOff + dTtOff then Koff*Xline_MV*kt_hm^(2)*Sbaz/Unom_HV^(2) else Xline_MV*kt_hm^(2)*Sbaz/Unom_HV^(2);
-  RL_LV = if time >= TtOff and time < TtOff + dTtOff then Koff*Rline_LV*Sbaz/Unom_HV^(2) else Rline_LV*Sbaz/Unom_HV^(2);
-  XL_LV = if time >= TtOff and time < TtOff + dTtOff then Koff*Xline_LV*Sbaz/Unom_HV^(2) else Xline_LV*Sbaz/Unom_HV^(2);
+  RL_HV = if not inService then R_off else
+  if time >= TtOff and time < TtOff + dTtOff then Koff*Rtrans_HV*Sbaz/Unom_HV^(2) else Rtrans_HV*Sbaz/Unom_HV^(2);
+  XL_HV = if not inService then R_off else
+  if time >= TtOff and time < TtOff + dTtOff then Koff*Xtrans_HV*Sbaz/Unom_HV^(2) else Xtrans_HV*Sbaz/Unom_HV^(2);
+  RL_MV = if not inService then R_off else
+  if time >= TtOff and time < TtOff + dTtOff then Koff*Rtrans_MV*kt_hm^(2)*Sbaz/Unom_HV^(2) else Rtrans_MV*kt_hm^(2)*Sbaz/Unom_HV^(2);
+  XL_MV = if not inService then R_off else
+  if time >= TtOff and time < TtOff + dTtOff then Koff*Xtrans_MV*kt_hm^(2)*Sbaz/Unom_HV^(2) else Xtrans_MV*kt_hm^(2)*Sbaz/Unom_HV^(2);
+  RL_LV = if not inService then R_off else
+  if time >= TtOff and time < TtOff + dTtOff then Koff*Rtrans_LV*Sbaz/Unom_HV^(2) else Rtrans_LV*Sbaz/Unom_HV^(2);
+  XL_LV = if not inService then R_off else
+  if time >= TtOff and time < TtOff + dTtOff then Koff*Xtrans_LV*Sbaz/Unom_HV^(2) else Xtrans_LV*Sbaz/Unom_HV^(2);
+
+  Bt_HV = if not inService then 1e-5 else
+  if time >= TtOff and time < TtOff + dTtOff then -Btrans/Sbaz*Unom_HV^(2)/10^(6)/Koff else -Btrans/Sbaz*Unom_HV^(2)/10^(6);
+  G_gnd_HV = if not inService then G_off else 0.0;
 
   // series impedance between nodes
-  U1q_HV = U2q_HV + RL_HV*I12q_HV - XL_HV*I12d_HV;
-  U1d_HV = U2d_HV + RL_HV*I12d_HV + XL_HV*I12q_HV;
-  kt_hm*U1q_MV = U2q_MV + RL_MV*I12q_MV - XL_MV*I12d_MV;
-  kt_hm*U1d_MV = U2d_MV + RL_MV*I12d_MV + XL_MV*I12q_MV;
+  U1q_HV = U2q_HV + RL_HV*I2q_HV - XL_HV*I2d_HV;
+  U1d_HV = U2d_HV + RL_HV*I2d_HV + XL_HV*I2q_HV;
+  U1q_MV = kt_hm*U2q_MV + RL_MV*I12q_MV - XL_MV*I12d_MV;
+  U1d_MV = kt_hm*U2d_MV + RL_MV*I12d_MV + XL_MV*I12q_MV;
   U1q_LV = U2q_LV + RL_LV*I12q_LV - XL_LV*I12d_LV;
   U1d_LV = U2d_LV + RL_LV*I12d_LV + XL_LV*I12q_LV;
 
@@ -126,11 +155,19 @@ equation
   U2q_HV = U1q_LV;
   U2d_HV = U1d_LV;
 
-  I12d_HV = I12d_MV + I12d_LV;
-  I12q_HV = I12q_MV + I12q_LV;
+  //inductive currents
+  Idl_HV = U1q_HV*Bt_HV + U1d_HV*G_gnd_HV;
+  Iql_HV = -U1d_HV*Bt_HV + U1q_HV*G_gnd_HV;
+
+  //balance of currents
+  I1d_HV = Idl_HV + I2d_HV;
+  I1q_HV = Iql_HV + I2q_HV;
+
+  I2d_HV = I12d_MV + I12d_LV;
+  I2q_HV = I12q_MV + I12q_LV;
 
   // measurements
-  I12m_HV = (sqrt(I12d_HV^2 + I12q_HV^2))*Sbaz/Unom_HV/sqrt(3);
+  I2m_HV = (sqrt(I2d_HV^2 + I2q_HV^2))*Sbaz/Unom_HV/sqrt(3);
   I12m_MV = (sqrt(I12d_MV^2 + I12q_MV^2))*Sbaz/Unom_MV/sqrt(3);
   I12m_LV = (sqrt(I12d_LV^2 + I12q_LV^2))*Sbaz/Unom_LV/sqrt(3);
 
@@ -144,23 +181,23 @@ equation
   U2m_LV = (sqrt(U2d_LV^2 + U2q_LV^2))*Unom_LV;
 
   // powers
-  P1_HV = (HV_pin.Vq*HV_pin.Iq + HV_pin.Vd*HV_pin.Id)*Sbaz;
-  Q1_HV = (-HV_pin.Vq*HV_pin.Id + HV_pin.Vd*HV_pin.Iq)*Sbaz;
+  P1_HV = (-HV_pin.Vq*HV_pin.Iq - HV_pin.Vd*HV_pin.Id)*Sbaz;
+  Q1_HV = (HV_pin.Vq*HV_pin.Id - HV_pin.Vd*HV_pin.Iq)*Sbaz;
 
-  P2_HV = (U2q_HV*I12q_HV + U2d_HV*I12d_HV)*Sbaz;
-  Q2_HV = (-U2q_HV*I12d_HV + U2d_HV*I12q_HV)*Sbaz;
+  P2_HV = (U2q_HV*I2q_HV + U2d_HV*I2d_HV)*Sbaz;
+  Q2_HV = (-U2q_HV*I2d_HV + U2d_HV*I2q_HV)*Sbaz;
 
-  P1_MV = (U1q_MV*I12q_MV + U1d_MV*I12d_MV)*Sbaz;
-  Q1_MV = (-U1q_MV*I12d_MV + U1d_MV*I12q_MV)*Sbaz;
+  P1_MV = (-U1q_MV*I12q_MV - U1d_MV*I12d_MV)*Sbaz;
+  Q1_MV = (U1q_MV*I12d_MV - U1d_MV*I12q_MV)*Sbaz;
 
-  P2_MV = (-MV_pin.Vq*MV_pin.Iq - MV_pin.Vd*MV_pin.Id)*Sbaz;
-  Q2_MV = (MV_pin.Vq*MV_pin.Id - MV_pin.Vd*MV_pin.Iq)*Sbaz;
+  P2_MV = (MV_pin.Vq*MV_pin.Iq + MV_pin.Vd*MV_pin.Id)*Sbaz;
+  Q2_MV = (-MV_pin.Vq*MV_pin.Id + MV_pin.Vd*MV_pin.Iq)*Sbaz;
 
-  P1_LV = (U1q_LV*I12q_LV + U1d_LV*I12d_LV)*Sbaz;
-  Q1_LV = (-U1q_LV*I12d_LV + U1d_LV*I12q_LV)*Sbaz;
+  P1_LV = (-U1q_LV*I12q_LV - U1d_LV*I12d_LV)*Sbaz;
+  Q1_LV = (U1q_LV*I12d_LV - U1d_LV*I12q_LV)*Sbaz;
 
-  P2_LV = (-LV_pin.Vq*LV_pin.Iq - LV_pin.Vd*LV_pin.Id)*Sbaz;
-  Q2_LV = (LV_pin.Vq*LV_pin.Id - LV_pin.Vd*LV_pin.Iq)*Sbaz;
+  P2_LV = (LV_pin.Vq*LV_pin.Iq + LV_pin.Vd*LV_pin.Id)*Sbaz;
+  Q2_LV = (-LV_pin.Vq*LV_pin.Id + LV_pin.Vd*LV_pin.Iq)*Sbaz;
 
   //------connectors-----
   HV_pin.Vd = U1d_HV;
@@ -172,14 +209,14 @@ equation
   LV_pin.Vd = U2d_LV;
   LV_pin.Vq = U2q_LV;
 
-  HV_pin.Id = I12d_HV;
-  HV_pin.Iq = I12q_HV;
+  HV_pin.Id = I1d_HV;
+  HV_pin.Iq = I1q_HV;
 
-  kt_hm*MV_pin.Id = -I12d_MV;
-  kt_hm*MV_pin.Iq = -I12q_MV;
+  MV_pin.Id = -kt_hm*I12d_MV;
+  MV_pin.Iq = -kt_hm*I12q_MV;
 
-  LV_pin.Id = I12d_LV;
-  LV_pin.Iq = I12q_LV;
+  LV_pin.Id = -I12d_LV;
+  LV_pin.Iq = -I12q_LV;
 
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Text(extent={{-64,126},{66,98}},
@@ -380,37 +417,37 @@ equation
           thickness=1.5),
         Text(
           textString=DynamicSelect("P MW",
-          if P1_MV>=0 then
-            String(P1_MV, significantDigits=3) + " MW →"
+          if P2_MV>=0 then
+            String(P2_MV, significantDigits=3) + " MW →"
           else
-            String(abs(P1_MV), significantDigits=3) + " MW ←"),
+            String(abs(P2_MV), significantDigits=3) + " MW ←"),
           visible=displayPowerFlow,
           extent={{36,84},{236,44}},
           textColor={0,168,6}),
         Text(
           textString=DynamicSelect("Q MVar",
-          if Q1_MV>=0 then
-            String(Q1_MV, significantDigits=3) + " MVar →"
+          if Q2_MV>=0 then
+            String(Q2_MV, significantDigits=3) + " MVar →"
           else
-            String(abs(Q1_MV), significantDigits=3) + " MVar ←"),
+            String(abs(Q2_MV), significantDigits=3) + " MVar ←"),
           visible=displayPowerFlow,
           extent={{40,24},{238,-14}},
           textColor={102,44,145}),
         Text(
           textString=DynamicSelect("P MW",
-          if P1_LV>=0 then
-            String(P1_LV, significantDigits=3) + " MW ←"
+          if P2_LV>=0 then
+            String(P2_LV, significantDigits=3) + " MW ←"
           else
-            String(abs(P1_LV), significantDigits=3) + " MW →"),
+            String(abs(P2_LV), significantDigits=3) + " MW →"),
           visible=displayPowerFlow,
           extent={{36,-32},{236,-72}},
           textColor={0,168,6}),
         Text(
           textString=DynamicSelect("Q MVar",
-          if Q1_LV>=0 then
-            String(Q1_LV, significantDigits=3) + " MVar ←"
+          if Q2_LV>=0 then
+            String(Q2_LV, significantDigits=3) + " MVar ←"
           else
-            String(abs(Q1_LV), significantDigits=3) + " MVar →"),
+            String(abs(Q2_LV), significantDigits=3) + " MVar →"),
           visible=displayPowerFlow,
           extent={{40,-90},{238,-128}},
           textColor={102,44,145}),

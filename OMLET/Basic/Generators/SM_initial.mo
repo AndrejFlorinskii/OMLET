@@ -3,7 +3,7 @@ model SM_initial
   outer SysData sysData;
 
   // PQ-diagram parameter
-  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.TVV_500_2;
+  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.PQ_without_limits;
 
   parameter Real TgenOff=1000 "Time of generator's disconnection, s";
   parameter Real dTgenOff=10 "Duration of generator's disconnection, s";
@@ -40,8 +40,8 @@ model SM_initial
   Real R1q_p "Active resistance of q-axis damper winding, p.u.";
   parameter Real Tj_p=7 "Inertia coefficient, s";
   parameter Real Td0=10 "D-axis transient time constant, s";
-  parameter Real T2d_p=0.02 "D-axis subtransient time constant, s";
-  parameter Real T2q_p=0.05 "Q-axis subtransient time constant, s";
+  parameter Real T2d0_p=0.02 "D-axis subtransient time constant, s";
+  parameter Real T2q0_p=0.05 "Q-axis subtransient time constant, s";
 
   parameter Real Sigma=0.0475 "Turbine statism coefficient, p.u.";
   parameter Real TauC_up=0.8 "Time constant of servo motor while valving control, s";
@@ -263,8 +263,8 @@ equation
   X2q = if time < TkzOn then X2q_p else X2q_p*Pg/Pg_new;
 
   Rf_p = (Xad+Xsf)/Wc/Td0;
-  R1d_p = (Xs1d+(1/((1/Xad)+(1/Xsf)+(1/Xs))))/Wc/T2d_p;
-  R1q_p = (Xs1q+(1/((1/Xaq)+(1/Xsf))))/Wc/T2q_p;
+  R1d_p = (Xs1d+(1/((1/Xad)+(1/Xsf))))/Wc/T2d0_p;
+  R1q_p = (Xs1q+(1/((1/Xaq))))/Wc/T2q0_p;
   Rf = if time < TkzOn then Rf_p else Rf_p*Pg/Pg_new;
   R1d = if time < TkzOn then R1d_p else R1d_p*Pg/Pg_new;
   R1q = if time < TkzOn then R1q_p else R1q_p*Pg/Pg_new;

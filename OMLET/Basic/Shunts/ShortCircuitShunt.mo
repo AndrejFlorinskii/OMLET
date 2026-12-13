@@ -11,6 +11,7 @@ model ShortCircuitShunt
   parameter Real TkzOn=1000 "Time of short sircuit, s";
   parameter Real dTkzOn=0.12 "Duration of short sircuit, s";
 
+protected
   parameter Real Bn_sc(fixed=false) "Reactive conductivity of short sircuit, p.u.";
   parameter Real Gn_sc(fixed=false) "Active conductivity of short sircuit, p.u.";
   //-----------------------------------
@@ -19,6 +20,8 @@ model ShortCircuitShunt
   Real iq "Q-axis current of short-circuit";
   Real Ud  "D-axis voltage of short-circuit";
   Real Uq "Q-axis voltage of short-circuit";
+
+public
   OMLET.Interfaces.Pin_v2 inp annotation (
     extent=[-10,38; 10,58],
     layer="icon",

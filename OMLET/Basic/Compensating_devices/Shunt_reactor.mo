@@ -5,21 +5,24 @@ model Shunt_reactor
   parameter Boolean inService = true "Reactor topological condition";
 
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA";
-  parameter Real Unom=330 "Nominal load voltage, kV";
   parameter Real Pr=0.05 "Active losses, MW";
   parameter Real Qr=50 "Reactive power, MVar";
-  parameter Real Gr(fixed=false) "Active load, S";
-  parameter Real Br(fixed=false) "Reactive load, S";
   //-------------------------------------------------------------
   parameter Real TloadOff=1000 "Time of reactor disconnection, s";
   parameter Real dTloadOff=10 "Duration of reactor disconnection, s";
 
   parameter Boolean displayPowerFlow = true;
+
+protected
+  parameter Real Gr(fixed=false) "Active conductivity, S";
+  parameter Real Br(fixed=false) "Reactive conductivity, S";
   //-------------------------------------------------------------
   Real Udr "D-axis voltage of reactor";
   Real Uqr "Q-axis voltage of reactor";
   Real Iqr "D-axis current of reactor";
   Real Idr "Q-axis current of reactor";
+
+public
   Real Pr_fact "Active power of reactor fact";
   Real Qr_fact "Reactive power of reactor fact";
   OMLET.Interfaces.Pin_v2 inp annotation (

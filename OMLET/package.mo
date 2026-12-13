@@ -14,7 +14,7 @@ package OMLET
     uses(Modelica(version="4.0.0")),
     Icon(coordinateSystem(extent={{-660,-640},{791,630}}),
          graphics={Bitmap(extent={{-562,-440},{644,386}}, fileName=
-              "modelica://OMLET/Images/f_27-10-2025-05-58-30.1761544711.jpg")}),
+              "modelica://OMLET/Images/OMLET_logo_1.jpg")}),
     Documentation(info="<html>
 <p><b><span style=\"font-family: Arial Black; font-size: 10pt;\">Open Modelica Library for Electrovechanical Transients</span></b></p>
 <p>OMLET is a libary for power enerygy system, developed and maintained by<span style=\"font-family: YS 58; background-color: #ffffff;\"> </span>the staff of the <a href=\"https://ie.spbstu.ru/department/vysshaya_shkola_elektroenergeticheskih_sistem/\">Higher School of Electrical Power Systems</a> of the<span style=\"font-family: YS 58; background-color: #ffffff;\"> </span><a href=\"https://www.spbstu.ru/\">Peter the Great St. Petersburg Polytechnic University</a>, led by <a href=\"http://belyaev.spb.ru/\">Belyaev Andrey Nikolaevich</a>. </p>

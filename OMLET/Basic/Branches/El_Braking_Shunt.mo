@@ -5,10 +5,10 @@ model El_Braking_Shunt
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA";
   parameter Real Unom=20 "Nominal voltage, kV";
   parameter Real Rline=0.2 "Active resistance of electrical braking device, Ω";
-  parameter Real Rl(fixed=false) "Active resistance of electrical braking device, p.u.";
-  //---------------------------------------------
   parameter Real TLineOff=1000 "Time of electrical braking, s";
   parameter Real dTLineOff=10 "Duration of electrical braking, s";
+protected
+  parameter Real Rl(fixed=false) "Active resistance of electrical braking device, p.u.";
   //---------------------------------------------
 
   Real Ud "D-axis voltage of shunt electrical braking";
@@ -17,6 +17,8 @@ model El_Braking_Shunt
   Real I12q "Q-axis current of shunt electrical braking";
   Real I12m "Full current of shunt electrical braking";
   Real Um "Full voltage of shunt electrical braking";
+
+public
   OMLET.Interfaces.Pin_v2 inp annotation (
     extent=[-10,78; 10,98],
     layer="icon",

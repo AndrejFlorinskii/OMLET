@@ -5,21 +5,24 @@ model Battery_of_static_capacitors
   parameter Boolean inService = true "Battery topological condition";
 
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA";
-  parameter Real Unom=330 "Nominal battery voltage, kV";
   parameter Real Pc=0.05 "Active losses, MW";
   parameter Real Qc=50 "Reactive power, MVar";
-  parameter Real Gc(fixed=false) "Active load, S";
-  parameter Real Bc(fixed=false) "Reactive load, S";
   //-------------------------------------------------------------
   parameter Real TloadOff=1000 "Time of battery disconnection, s";
   parameter Real dTloadOff=10 "Duration of battery disconnection, s";
 
   parameter Boolean displayPowerFlow = true;
+
+protected
+  parameter Real Gc(fixed=false) "Active conductivity, S";
+  parameter Real Bc(fixed=false) "Reactive conductieivy, S";
   //-------------------------------------------------------------
   Real Udc "D-axis voltage of battery";
   Real Uqc "Q-axis voltage of battery";
   Real Iqc "D-axis current of battery";
   Real Idc "Q-axis current of battery";
+
+public
   Real Pc_fact "Active power of battery fact";
   Real Qc_fact "Reactive power of battery fact";
   OMLET.Interfaces.Pin_v2 inp annotation (
@@ -152,12 +155,12 @@ equation
           color={0,0,0},
           thickness=1),
         Text(
-          textString=DynamicSelect("Pc MW", String(Pc_fact, siGrificantDigits=3) + " MW"),
+          textString=DynamicSelect("Pc MW", String(abs(Pc_fact), significantDigits=3) + " MW"),
           visible=displayPowerFlow,
           extent={{-66,-78},{64,-122}},
           textColor={0,140,72}),
         Text(
-          textString=DynamicSelect("Qc MVar", String(Qc_fact, siGrificantDigits=3) + " MVar"),
+          textString=DynamicSelect("Qc MVar", String(abs(Qc_fact), significantDigits=3) + " MVar"),
           visible=displayPowerFlow,
           extent={{-72,-122},{70,-160}},
           textColor={102,44,145})}),

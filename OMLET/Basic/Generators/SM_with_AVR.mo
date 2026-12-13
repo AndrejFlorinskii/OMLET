@@ -21,8 +21,6 @@ model SM_with_AVR
   parameter Real X2d_p=0.2337 "D-axis subtransient reactance, p.u.";
   parameter Real X1d_p=0.3016 "D-axis transient reactance, p.u.";
   parameter Real Td0=10 "D-axis transient time constant, s";
-  parameter Real T2d_p=0.02 "D-axis subtransient time constant, s";
-  parameter Real T2q_p=0.05 "Q-axis subtransient time constant, s";
   parameter Real Sigma=0.0475 "Turbine statism coefficient, p.u.";
   parameter Real TauC_up=0.8 "Time constant of servo motor while valving control, s";
   parameter Real TregOff=50 "Turbine speed regulator off-time, s";
@@ -70,8 +68,8 @@ model SM_with_AVR
     X2q_p=X2q_p,
     Tj_p=Tj_p,
     Td0=Td0,
-    T2d_p=T2d_p,
-    T2q_p=T2q_p,
+    T2d0_p=T2d0_p,
+    T2q0_p=T2q0_p,
     Sigma=Sigma,
     TauC_up=TauC_up,
     TregOff=TregOff,
@@ -108,6 +106,8 @@ model SM_with_AVR
     inService=inService) annotation (Placement(transformation(extent={{
             -124,-44},{-36,50}})));
   parameter Boolean inService=true "Excitation limiter condition";
+  parameter Real T2d0_p=0.02 "D-axis subtransient time constant, s";
+  parameter Real T2q0_p=0.05 "Q-axis subtransient time constant, s";
 equation
 
   connect(G.Stator_pin, inp) annotation (Line(points={{76,-9},{76,-10},{86,
@@ -122,8 +122,7 @@ equation
       color={255,255,0},
       thickness=0.5));
   connect(G.dIf_pin, AVR.dif1_pin) annotation (Line(
-      points={{42.88,40},{42.88,68},{-136,68},{-136,-27.08},{-124.367,
-          -27.08}},
+      points={{42.88,40},{42.88,68},{-136,68},{-136,-27.08},{-124.367,-27.08}},
       color={255,255,0},
       thickness=0.5));
 
@@ -140,8 +139,8 @@ equation
       color={255,255,0},
       thickness=0.5));
   connect(AVR.dV_pin, AVR.dV1_pin) annotation (Line(
-      points={{-124.367,26.5},{-124.367,24},{-124,24},{-124,20},{-124.367,
-          20},{-124.367,12.4}},
+      points={{-124.367,26.5},{-124.367,24},{-124,24},{-124,20},{-124.367,20},{
+          -124.367,12.4}},
       color={255,255,0},
       thickness=0.5));
   annotation (

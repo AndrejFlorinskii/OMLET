@@ -4,14 +4,8 @@ model Transformer
 
   parameter Boolean inService = true "Transformer topological condition"
   annotation(Dialog(tab="General"));
-  parameter Real R_off = 1000000
-  annotation(Dialog(tab="G-model parameters"));
-  parameter Real G_off = 1e-5 "transverse grounding conductivity, p.u."
-  annotation(Dialog(tab="G-model parameters"));
-
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA"
   annotation(Dialog(tab="General"));
-  Real kt "transformation coeffitient, p.u.";
   parameter Real k_step=0.015 "OLTC step"
   annotation(Dialog(tab="OLTC"));
   parameter Integer n_step=0 "current OLTC position"
@@ -34,14 +28,23 @@ model Transformer
 
   parameter Boolean displayPowerFlow=true "Display power flow"
   annotation(Dialog(tab="General"));
-  //---------------------------------------------
+  Real kt "transformation coeffitient, p.u.";
+
+protected
+  parameter Real R_off = 1000000
+  annotation(Dialog(tab="G-model parameters"));
+  parameter Real G_off = 1e-5 "transverse grounding conductivity, p.u."
+  annotation(Dialog(tab="G-model parameters"));
+
+  Real Rt "actual active resistance of transformer";
+  Real Xt "actual reactive resistance of transformer";
+  Real Bt "actual reactive conductivity of transformer";
+  Real G_gnd "calculation grounding conductivity";
 
   Real U1d "D-axis voltage at the beginning of transformer";
   Real U1q "Q-axis voltage at the beginning of transformer";
   Real U2d "D-axis voltage at the end of transformer";
   Real U2q "Q-axis voltage at the end of transformer";
-  Real U1m "Full voltage at the beginning of transformer";
-  Real U2m "Full voltage at the end of transformer";
 
   flow Real I1d "D-axis current at the beginning of transformer";
   flow Real I1q "Q-axis current at the beginning of transformer";
@@ -49,6 +52,10 @@ model Transformer
   flow Real I2q "Q-axis current at the end of transformer";
   Real Idl "D-axis inductive current of T-model";
   Real Iql "Q-axis inductive current of T-model";
+
+public
+  Real U1m "Full voltage at the beginning of transformer";
+  Real U2m "Full voltage at the end of transformer";
   Real I1m "Full current at the beginning of transformer";
   Real I2m "Full current at the end of transformer";
 
@@ -56,10 +63,6 @@ model Transformer
   Real Q1 "reactive power at the beginning of transformer";
   Real P2 "active power at the end of transformer";
   Real Q2 "reactive power at the end of transformer";
-  Real Rt "actual active resistance of transformer";
-  Real Xt "actual reactive resistance of transformer";
-  Real Bt "actual reactive conductivity of transformer";
-  Real G_gnd "calculation grounding conductivity";
 
   Real DU1 "angle at the beginning of transformer";
   Real DU2 "angle at the end of transformer";
@@ -84,14 +87,14 @@ equation
   Xt = if not inService then R_off else
   (if time >= TtOff and time < TtOff + dTtOff then Koff*Xtrans*kt^(2)*Sbaz/Unom^(2) else Xtrans*kt^(2)*Sbaz/Unom^(2));
   Bt = if not inService then 0 else
-  (if (time >= TtOff and time < TtOff + dTtOff) then (Btrans/Sbaz*Unom^(2)/10^(6)/Koff/kt^(2)) else Btrans/Sbaz*Unom^(2)/10^(6)/kt^(2));
-  G_gnd = if not inService then G_off else 0.0;
+  (if (time >= TtOff and time < TtOff + dTtOff) then (-Btrans/Sbaz*Unom^(2)/10^(6)/Koff/kt^(2)) else -Btrans/Sbaz*Unom^(2)/10^(6)/kt^(2));
+  G_gnd = if not inService then G_off else 1e-5;
 
   // series impedance between nodes
   U1q = kt*U2q + Rt*I2q - Xt*I2d;
   U1d = kt*U2d + Rt*I2d + Xt*I2q;
 
-  // line inductances
+  // inductive currents
   Idl = U1q*Bt + U1d*G_gnd;
   Iql = -U1d*Bt + U1q*G_gnd;
 

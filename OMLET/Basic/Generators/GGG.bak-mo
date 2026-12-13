@@ -1,0 +1,12 @@
+within OMLET.Basic.Generators;
+
+model GGG
+  OMLET.Basic.Generators.SM_without_exciter G(Delta_U_max = Delta_U_max, Kd = Kd, Kp_q = Kp_q, Mtmax = Mtmax, Mtmin = Mtmin, Pg = Pg, Pg_new = Pg_new, Pnom = Pnom, Q_limit_cond = Q_limit_cond, Sbaz = Sbaz, T2d0_p = T2d0_p, T2q0_p = T2q0_p, Td0 = Td0, TgenOff = TgenOff, Ti_q = Ti_q, Tj_p = Tj_p, TkzOn = TkzOn, TregOff = TregOff, U_max_limit = U_max_limit, U_min_limit = U_min_limit, Ugnom = Ugnom, Ut = Ut, X1d_p = X1d_p, X2d_p = X2d_p, X2q_p = X2q_p, Xd_p = Xd_p, Xq_p = Xq_p, Xs_p = Xs_p, cosfi_nom = cosfi_nom, dTgenOff = dTgenOff, fbaz = fbaz, inService_G = inService_G, pq_table = pq_table) annotation(
+    Placement(transformation(origin = {12, 0}, extent = {{-18, -46}, {74, 46}})));
+  OMLET.Basic.Excitation_systems.Exciters.Exciter exciter(Kemax = Kemax, Kemin = Kemin, Kif_exc = Kif_exc, Kig_exc = Kig_exc, Ku_exc = Ku_exc, Te = Te, selfExcitation = selfExcitation) annotation(
+    Placement(transformation(origin = {-10, 44}, extent = {{-78, -20}, {-24, 18}})));
+  OMLET.Basic.Excitation_systems.Regulators.AVR_SD AVR(DL0 = DL0, K0u = K0u, K0w = K0w, K1if = K1if, K1u = K1u, K1w = K1w, Tforcedelay = Tforcedelay, Tokp = Tokp, Udeforc = Udeforc, Uforc = Uforc, Umax = Umax, Umin = Umin, inService_1 = inService_1) annotation(
+    Placement(transformation(origin = {74, -32}, extent = {{-196, -30}, {-118, 46}})));
+equation
+
+end GGG;
