@@ -99,8 +99,8 @@ model SMIB_exciter_and_ARV_SD
     X2d_p=0.165,
     X1d_p=0.241,
     Td0=9.2,
-    T2d_p=0.04,
-    T2q_p=0.5,
+    T2d0_p=0.02,
+    T2q0_p=0.05,
     Sigma=0.0475,
     K0u=20,
     Uforc=0,
@@ -110,7 +110,6 @@ model SMIB_exciter_and_ARV_SD
     displayPowerFlow=globalDisplay_S,
     fbaz=sysData.fbaz,
     pq_table=OMLET.Data.TVV_500_2,
-    inService=true,
     Te=0.12,
     AVR(
       ExcitationCurrent(x(start={-0.0002700465847738087})),
@@ -161,8 +160,9 @@ equation
     annotation (Line(points={{40,-25.3},{40,10.7}}, color={28,108,200}));
   connect(shortCircuitShunt_NU.inp, Transformer.out) annotation (Line(points=
           {{-9,-18.3},{-10,-18.3},{-10,9.75}}, color={28,108,200}));
-  connect(G1.inp, node_1.bus_pin) annotation (Line(points={{-58,10},{-58,9.12},
-          {-46.125,9.12}}, color={28,108,200}));
+  connect(G1.inp, node_1.bus_pin) annotation (Line(points={{-58,8.54545},{-58,
+          9.12},{-46.125,9.12}},
+                           color={28,108,200}));
   annotation (Documentation(info="<html>
 <p>Calssical model of the simpliest power energy system, which is used to study the basics of transient processes. </p>
 <p><b>0 s</b>: start;</p>

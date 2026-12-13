@@ -4,10 +4,6 @@ model HVline
 
   parameter Boolean inService = true "HVline topological condition"
   annotation(Dialog(tab="General"));
-  parameter Real R_off = 1e8 "disconnecrion resistance, p.u."
-  annotation(Dialog(tab="P-model parameters"));
-  parameter Real G_off = 1e-5 "transverse grounding conductivity, p.u."
-  annotation(Dialog(tab="P-model parameters"));
 
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA"
   annotation(Dialog(tab="General"));
@@ -34,21 +30,22 @@ model HVline
   annotation(Dialog(tab="General"));
   parameter Real Koff_1=4 "Degree of line second disconnection, p. u."
   annotation(Dialog(tab="General"));
-
   parameter Boolean displayPowerFlow=true "Display power flow"
   annotation(Dialog(tab="General"));
+protected
+  parameter Real R_off = 1e8 "disconnecrion resistance, p.u."
+  annotation(Dialog(tab="P-model parameters"));
+  parameter Real G_off = 1e-5 "transverse grounding conductivity, p.u."
+  annotation(Dialog(tab="P-model parameters"));
   //---------------------------------------------
 
   Real U1d "D-axis voltage at the beginning of HVline";
   Real U1q "Q-axis voltage at the beginning of HVline";
   Real U2d "D-axis voltage at the end of HVline";
   Real U2q "Q-axis voltage at the end of HVline";
+
   Real I12d "D-axis current in the middle of HVline";
   Real I12q "Q-axis current in the middle of HVline";
-  Real I12m "Full current in the middle of HVline";
-  Real U1m "Full voltage at the beginning of HVline";
-  Real U2m "Full voltage at the end of HVline";
-
   flow Real I1d "D-axis current at the beginning of HVline";
   flow Real I1q "Q-axis current at the beginning of HVline";
   flow Real I2d "D-axis current at the end of HVline";
@@ -58,18 +55,24 @@ model HVline
   Real Iqc1 "Q-axis capacitive current at the beginning of HVline";
   Real Idc2 "D-axis capacitive current at the end of HVline";
   Real Iqc2 "Q-axis capacitive current at the end of HVline";
-  Real DU1 "angle at the beginning of HVline";
-  Real DU2 "angle at the end of HVline";
-  Real P1 "active power at the beginning of HVline";
-  Real Q1 "reactive power at the beginning of HVline";
-  Real P2 "active power at the end of HVline";
-  Real Q2 "reactive power at the end of HVline";
+
   Real RL "actual active resistance of HVline";
   Real XL "actual reactive resistance of HVline";
   Real BL1 "capacitive conductivity at the beginning of HVline";
   Real BL2 "capacitive conductivity at the end of HVline";
   Real G_gnd1 "calculation grounding conductivity";
   Real G_gnd2 "calculation grounding conductivity";
+
+public
+  Real I12m "Full current in the middle of HVline";
+  Real U1m "Full voltage at the beginning of HVline";
+  Real U2m "Full voltage at the end of HVline";
+  Real DU1 "angle at the beginning of HVline";
+  Real DU2 "angle at the end of HVline";
+  Real P1 "active power at the beginning of HVline";
+  Real Q1 "reactive power at the beginning of HVline";
+  Real P2 "active power at the end of HVline";
+  Real Q2 "reactive power at the end of HVline";
 
   OMLET.Interfaces.Pin_v2 inp annotation (extent=[-86,40; -66,60],
       Placement(transformation(extent={{-108,-12},{-88,8}}, rotation=0),

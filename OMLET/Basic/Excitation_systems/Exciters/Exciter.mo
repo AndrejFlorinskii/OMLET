@@ -35,20 +35,20 @@ model Exciter
                                annotation (extent=[-90,-8; -70,12], Placement(
         transformation(extent={{-110,-64},{-90,-44}}, rotation=0),
         iconTransformation(extent={{-110,-64},{-90,-44}})));
-  Logic.Transfer_Function Excitation_delay(b={1}, a={Te,1})
+  OMLET.Basic.Logic.Transfer_Function Excitation_delay(b={1}, a={Te,1})
     annotation (Placement(transformation(extent={{52,-22},{100,24}})));
-  Logic.Transfer_Function Rotor_current_deviation(b={Kif_exc}, a={1})
+  OMLET.Basic.Logic.Transfer_Function Rotor_current_deviation(b={Kif_exc}, a={1})
     annotation (Placement(transformation(extent={{-76,-80},{-12,-28}})));
-  Logic.Transfer_Function AVR_signal(b={Ku_exc}, a={1})
+  OMLET.Basic.Logic.Transfer_Function AVR_signal(b={Ku_exc}, a={1})
     annotation (Placement(transformation(extent={{-76,0},{-12,52}})));
-  Logic.Transfer_Function Stator_current_deviation(b={Kig_exc}, a={1})
-    annotation (Placement(transformation(extent={{-76,28},{-12,80}})));
-  Logic.Excitation_limiter excitation_limiter(
+  OMLET.Basic.Logic.Transfer_Function Stator_current_deviation(b={Kig_exc}, a={
+        1}) annotation (Placement(transformation(extent={{-76,28},{-12,80}})));
+  OMLET.Basic.Logic.Excitation_limiter excitation_limiter(
     selfExcitation=selfExcitation,
     Kemax=Kemax,
     Kemin=Kemin)
     annotation (Placement(transformation(extent={{112,-20},{154,24}})));
-  Logic.Summator_4 summator_4_1
+  OMLET.Basic.Logic.Summator_4 summator_4_1
     annotation (Placement(transformation(extent={{8,-16},{42,18}})));
 equation
 

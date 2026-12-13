@@ -18,32 +18,30 @@ model AVR_standart
   constant Real T1w=0.026 "Frequency derivative time constant";
   constant Real T1if=0.03 "Field current derivative time constant";
 
-  Logic.Transfer_Function VoltageDeviation(b={K0u}, a={T0u,1})
-    annotation (extent=[-74,57.3333; -27.3333,104], Placement(
-        transformation(extent={{-86,37.3333},{-39.3333,84}}, rotation=0)));
-  Logic.Transfer_Function VoltageDerivative(b={K1u,0}, a={T1u,1})
+  OMLET.Basic.Logic.Transfer_Function VoltageDeviation(b={K0u}, a={T0u,1})
+    annotation (extent=[-74,57.3333; -27.3333,104], Placement(transformation(
+          extent={{-86,37.3333},{-39.3333,84}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function VoltageDerivative(b={K1u,0}, a={T1u,1})
     annotation (extent=[-73.3333,17.3333; -26.6667,64], Placement(
-        transformation(extent={{-85.3333,15.3333},{-38.6667,62}},
-          rotation=0)));
-  Logic.Transfer_Function FrequencyBlockD(b={1}, a={Tfb,1}) annotation (
-     extent=[-82.6667,-22.6667; -48,24], Placement(transformation(
+        transformation(extent={{-85.3333,15.3333},{-38.6667,62}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function FrequencyBlockD(b={1}, a={Tfb,1})
+    annotation (extent=[-82.6667,-22.6667; -48,24], Placement(transformation(
           extent={{-86.6667,-12.6667},{-52,34}}, rotation=0)));
-  Logic.Transfer_Function FrequencyBlockU(b={1,0}, a={Tfb,1})
-    annotation (extent=[-82,-63.3333; -48,-16], Placement(
-        transformation(extent={{-86,-43.3333},{-52,4}}, rotation=0)));
-  Logic.Transfer_Function FrequencyDeviation(b={K0w,0}, a={T0w,1})
-    annotation (extent=[-28,-46; 10,2], Placement(transformation(extent
-          ={{-32,-44},{6,4}}, rotation=0)));
-  Logic.Transfer_Function FrequencyDerivative(b={K1w,0}, a={T1w,1})
-    annotation (extent=[-24.6667,-19.3333; 10,28], Placement(
-        transformation(extent={{-30.6667,-5.3333},{4,42}}, rotation=0)));
-  Logic.Transfer_Function ExcitationCurrent(b={K1if,0}, a={T1if,1})
-    annotation (extent=[-74,-102; -27.3333,-55.3333], Placement(
-        transformation(extent={{-86,-68},{-39.3333,-21.3333}}, rotation
-          =0)));
-  Logic.Transfer_Function SimpleExciter(b={1}, a={Tokp,1}) annotation (
-      extent=[56,-24; 83.3333,22.6667], Placement(transformation(extent
-          ={{90,6},{117.333,52.6667}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function FrequencyBlockU(b={1,0}, a={Tfb,1})
+    annotation (extent=[-82,-63.3333; -48,-16], Placement(transformation(extent
+          ={{-86,-43.3333},{-52,4}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function FrequencyDeviation(b={K0w,0}, a={T0w,1})
+    annotation (extent=[-28,-46; 10,2], Placement(transformation(extent={{-32,-44},
+            {6,4}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function FrequencyDerivative(b={K1w,0}, a={T1w,1})
+    annotation (extent=[-24.6667,-19.3333; 10,28], Placement(transformation(
+          extent={{-30.6667,-5.3333},{4,42}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function ExcitationCurrent(b={K1if,0}, a={T1if,1})
+    annotation (extent=[-74,-102; -27.3333,-55.3333], Placement(transformation(
+          extent={{-86,-68},{-39.3333,-21.3333}}, rotation=0)));
+  OMLET.Basic.Logic.Transfer_Function SimpleExciter(b={1}, a={Tokp,1})
+    annotation (extent=[56,-24; 83.3333,22.6667], Placement(transformation(
+          extent={{90,6},{117.333,52.6667}}, rotation=0)));
   OMLET.Interfaces.Signal_pin dV_pin annotation (
     extent=[-96,64; -86,76],
     layer="icon",
@@ -74,46 +72,43 @@ model AVR_standart
     layer="icon",
     Placement(transformation(extent={{136,-18},{146,2}}, rotation=0),
         iconTransformation(extent={{136,-18},{146,2}})));
-  OMLET.Basic.Excitation_systems.Logic.Summator_2 Summator1 annotation (
-      extent=[-44,-32; -30,-12], Placement(transformation(extent={{-50,-4},
-            {-36,16}}, rotation=0)));
+  OMLET.Basic.Logic.Summator_2 Summator1 annotation (extent=[-44,-32; -30,-12],
+      Placement(transformation(extent={{-50,-4},{-36,16}}, rotation=0)));
   OMLET.Interfaces.Signal_pin Ut_pin annotation (Placement(transformation(
           extent={{-106,-90},{-94,-78}}), iconTransformation(extent={{-106,
             -90},{-94,-78}})));
-  OMLET.Basic.Excitation_systems.Logic.logical_switch logical_switch1(
+  OMLET.Basic.Logic.logical_switch logical_switch1(
     a1=Uforc,
     a2=Udeforc,
     a3=K0u,
     a4=Tforcedelay)
     annotation (Placement(transformation(extent={{66,20},{86,40}})));
-  Logic.Summator_4 summator_4_1
+  OMLET.Basic.Logic.Summator_4 summator_4_1
     annotation (Placement(transformation(extent={{34,10},{50,44}})));
-  Logic.Summator_2 summator_2_1
+  OMLET.Basic.Logic.Summator_2 summator_2_1
     annotation (Placement(transformation(extent={{-18,36},{2,56}})));
 equation
   connect(dfsys_pin, FrequencyBlockD.inp) annotation (points=[-91, 10; -
         79.5467, 0.666667], Line(points={{-101,-10},{-86.6667,10.6666}}));
   connect(dfU_pin, FrequencyBlockU.inp) annotation (points=[-91, -20; -
-        78.94, -39.6667], Line(points={{-101,-40},{-101,-19.6667},{-86,
-          -19.6667}}));
+        78.94, -39.6667], Line(points={{-101,-40},{-101,-19.6667},{-86,-19.6667}}));
   connect(FrequencyBlockD.out, Summator1.inp1) annotation (points=[-
-        51.4667, 0.666667; -42.88, -18], Line(points={{-52,10.6666},{
-          -52,10.2},{-50,10.2}}));
+        51.4667, 0.666667; -42.88, -18], Line(points={{-52,10.6666},{-52,10.2},
+          {-50,10.2}}));
   connect(FrequencyBlockU.out, Summator1.inp2) annotation (points=[-51.4,
-        -39.6667; -42.88, -26], Line(points={{-52,-19.6667},{-50,
-          -19.6667},{-50,2}}));
+        -39.6667; -42.88, -26], Line(points={{-52,-19.6667},{-50,-19.6667},{-50,
+          2}}));
   connect(dif1_pin, ExcitationCurrent.inp) annotation (points=[-91, -50; -
-        69.8, -78.6667], Line(points={{-101,-64},{-101,-44.6667},{-86,
-          -44.6667}}));
+        69.8, -78.6667], Line(points={{-101,-64},{-101,-44.6667},{-86,-44.6667}}));
   connect(Summator1.out, FrequencyDeviation.inp) annotation (points=[-
         31.12, -22; -24.58, -22], Line(points={{-36,6},{-32,6},{-32,-20},{
           -32,-20}}));
   connect(FrequencyDerivative.inp, FrequencyDeviation.inp) annotation (
-      points=[-21.5467, 4.33333; -24.58, -22], Line(points={{-30.6667,
-          18.3333},{-30.6667,18},{-32,18},{-32,-20},{-32,-20}}));
+      points=[-21.5467, 4.33333; -24.58, -22], Line(points={{-30.6667,18.3333},
+          {-30.6667,18},{-32,18},{-32,-20},{-32,-20}}));
   connect(VoltageDerivative.inp, dV1_pin) annotation (points=[-69.1333,
-        40.6667; -91, 40], Line(points={{-85.3333,38.6666},{-85.3333,20},
-          {-101,20}}));
+        40.6667; -91, 40], Line(points={{-85.3333,38.6666},{-85.3333,20},{-101,
+          20}}));
   connect(VoltageDeviation.inp, dV_pin) annotation (points=[-69.8, 80.6667;
           -91, 70], Line(points={{-86,60.6667},{-86,50},{-101,50}}));
   when initial() then
@@ -123,28 +118,26 @@ equation
   end when;
 
   connect(logical_switch1.out, SimpleExciter.inp) annotation (Line(points={{86,
-          29.3333},{88,29.3333},{88,30},{88,29.3334},{88,29.3333},{90,
-          29.3333}},                                                color={0,
+          29.3333},{88,29.3333},{88,30},{88,29.3334},{88,29.3333},{90,29.3333}},
+                                                                    color={0,
           0,0}));
-  connect(Ut_pin, logical_switch1.inp2inf) annotation (Line(points={{-100,
-          -84},{56,-84},{56,20.1667},{76.2,20.1667}},
+  connect(Ut_pin, logical_switch1.inp2inf) annotation (Line(points={{-100,-84},
+          {56,-84},{56,20.1667},{76.2,20.1667}},
                                                color={0,0,0}));
   connect(VoltageDeviation.out, logical_switch1.inp1) annotation (Line(points={{
-          -39.3333,60.6667},{-6,60.6667},{-6,60},{54,60},{54,32.8333},{
-          66,32.8333}},
-                     color={0,0,0}));
+          -39.3333,60.6667},{-6,60.6667},{-6,60},{54,60},{54,32.8333},{66,
+          32.8333}}, color={0,0,0}));
   connect(VoltageDeviation.inp, logical_switch1.inp1inf) annotation (Line(
-        points={{-86,60.6667},{-86,74},{70,74},{70,56},{76.1,56},{76.1,
-          40}},                                                       color={
+        points={{-86,60.6667},{-86,74},{70,74},{70,56},{76.1,56},{76.1,40}},
+                                                                      color={
           0,0,0}));
-  connect(SimpleExciter.out, out_pin) annotation (Line(points={{117.333,
-          29.3333},{130,29.3333},{130,-8},{141,-8}},
-                                           color={0,0,0}));
+  connect(SimpleExciter.out, out_pin) annotation (Line(points={{117.333,29.3333},
+          {130,29.3333},{130,-8},{141,-8}},color={0,0,0}));
   connect(summator_4_1.out, logical_switch1.inp2)
     annotation (Line(points={{50,27},{66,27}}, color={0,0,0}));
   connect(ExcitationCurrent.out, summator_4_1.inp4) annotation (Line(
-        points={{-39.3333,-44.6667},{-39.3333,-38},{-34,-38},{-34,-48},
-          {28,-48},{28,-20},{30,-20},{30,15.78},{34,15.78}},color={0,0,0}));
+        points={{-39.3333,-44.6667},{-39.3333,-38},{-34,-38},{-34,-48},{28,-48},
+          {28,-20},{30,-20},{30,15.78},{34,15.78}},         color={0,0,0}));
   connect(FrequencyDeviation.out, summator_4_1.inp3) annotation (Line(
         points={{6,-20},{28,-20},{28,16},{30,16},{30,23.6},{34,23.6}},
         color={0,0,0}));
@@ -154,8 +147,8 @@ equation
   connect(summator_2_1.out, summator_4_1.inp1) annotation (Line(points={{
           2,46},{28,46},{28,39.24},{34,39.24}}, color={0,0,0}));
   connect(VoltageDerivative.out, summator_2_1.inp2) annotation (Line(
-        points={{-38.6667,38.6666},{-20,38.6666},{-20,38},{-18,38},{-18,
-          42}}, color={0,0,0}));
+        points={{-38.6667,38.6666},{-20,38.6666},{-20,38},{-18,38},{-18,42}},
+                color={0,0,0}));
   connect(VoltageDeviation.out, summator_2_1.inp1) annotation (Line(
         points={{-39.3333,60.6667},{-22,60.6667},{-22,50.2},{-18,50.2}},
         color={0,0,0}));

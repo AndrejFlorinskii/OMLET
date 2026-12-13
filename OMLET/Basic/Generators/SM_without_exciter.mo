@@ -2,47 +2,43 @@
 model SM_without_exciter
   outer SysData sysData;
 
-  // PQ-diagram parameter
-  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.TVV_500_2;
-
-  parameter Boolean inService_G = true "Generator topological condition"
+  parameter Real Pg=500 "Active power set, MW"
   annotation(Dialog(tab="General"));
-  parameter Real TgenOff=1000 "Time of generator's disconnection, s"
-   annotation(Dialog(tab="General"));
-  parameter Real dTgenOff=10 "Duration of generator's disconnection, s"
-   annotation(Dialog(tab="General"));
-  parameter Real Kd=0 "damping coefficient"
-  annotation(Dialog(tab="Synchronous machine"));
+  parameter Real Pnom=500 "Nominal active power, MW"
+  annotation(Dialog(tab="General"));
+  parameter Real Ut=20 "ARV voltage set, kV"
+  annotation(Dialog(tab="General"));
+  parameter Real Ugnom=20 "Nominal stator voltage, kV"
+  annotation(Dialog(tab="General"));
+  parameter Real cosfi_nom=0.85 "Nominal power coefficient, p.u."
+  annotation(Dialog(tab="General"));
+  parameter Real Ignom(fixed=false) "stator nominal current, kA";
 
-  //------------------------------------------------------------------------------------
+  // PQ limits
+  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.PQ_without_limits "PQ-diagram table"
+  annotation(Dialog(tab="General"));
+  parameter Boolean Q_limit_cond = true "Q-limits on(off)"
+  annotation(Dialog(tab="General"));
+
+  // Basic parameters
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MWA"
   annotation(Dialog(tab="General"));
   parameter Real fbaz=sysData.fbaz "Bazic frequency, Hz"
   annotation(Dialog(tab="General"));
-  parameter Real Pg=500 "Active power, MW"
-  annotation(Dialog(tab="General"));
-  parameter Real Qg(fixed=false) "Reactive power, MVAR";
-  parameter Real Ut=20 "ARV voltage reference value, kV"
-  annotation(Dialog(tab="General"));
-  parameter Real Pnom=500 "Nominal maschine active power, MW"
-  annotation(Dialog(tab="General"));
-  parameter Real Ugnom=20 "Nominal stator voltage, kV"
-  annotation(Dialog(tab="General"));
-  parameter Real cosfi_nom=0.85 "Nominal maschine power coefficient, p.u."
-  annotation(Dialog(tab="General"));
-  parameter Real Ignom(fixed=false) "stator nomunal current, kA";
 
-   // Limitation variables
-  Real Qmax "Current limit of overexcitation, MVar";
-  Real Qmin "Current limit of underexcitation, MVar";
+  // Topological condition
+  parameter Boolean inService_G = true "Generator topological condition"
+  annotation(Dialog(tab="General"));
+  parameter Real TgenOff=1000 "Time of generator's disconnection, s"
+  annotation(Dialog(tab="General"));
+  parameter Real dTgenOff=10 "Duration of generator's disconnection, s"
+  annotation(Dialog(tab="General"));
+  parameter Real TkzOn=1000 "Generators dropping on-time, s"
+  annotation(Dialog(tab="General"));
+  parameter Real Pg_new=100 "New power of power plant, MW"
+  annotation(Dialog(tab="General"));
 
-  // Auxiliary variables for the interpolator (Modelica syntax requirement)
-  Real P_clipped_max "Sliced P for Qmax interpolation";
-  Real P_clipped_min "Sliced P for Qmin interpolation";
-  Integer i_max_dummy;
-  Integer i_min_dummy;
-
-  //------------------------------------------------------------------------------------
+  //Dynamic parmeters
   parameter Real Xd_p=1.869 "D-axis synchronous reactance, p.u."
   annotation(Dialog(tab="Synchronous machine"));
   parameter Real Xq_p=1.869 "Q-axis synchronous reactance, p.u."
@@ -55,41 +51,58 @@ model SM_without_exciter
   annotation(Dialog(tab="Synchronous machine"));
   parameter Real X2q_p=0.2337 "Q-axis subtransient reactance, p.u."
   annotation(Dialog(tab="Synchronous machine"));
-  Real Rf_p "Active resistance of field winding, p.u.";
-  Real R1d_p "Active resistance of d-axis damper winding, p.u.";
-  Real R1q_p "Active resistance of q-axis damper winding, p.u.";
   parameter Real Tj_p=7 "Inertia coefficient, s"
   annotation(Dialog(tab="Synchronous machine"));
   parameter Real Td0=10 "D-axis transient time constant, s"
   annotation(Dialog(tab="Synchronous machine"));
-  parameter Real T2d_p=0.02 "D-axis subtransient time constant, s"
+  parameter Real T2d0_p=0.02 "D-axis subtransient time constant, s"
   annotation(Dialog(tab="Synchronous machine"));
-  parameter Real T2q_p=0.05 "Q-axis subtransient time constant, s"
+  parameter Real T2q0_p=0.05 "Q-axis subtransient time constant, s"
   annotation(Dialog(tab="Synchronous machine"));
+  parameter Real Kd=0 "damping coefficient"
+  annotation(Dialog(tab="Synchronous machine"));
+  parameter Real Ra=0.001 "active resistance of generator stator winding"
+  annotation(Dialog(tab="Synchronous machine"));
+
+  // Turbine parameters
   parameter Real TregOff=50 "Turbine speed regulator off-time, s"
   annotation(Dialog(tab="Turbine"));
   parameter Real Mtmax=1.1 "Turbine overloading coefficient, p.u."
   annotation(Dialog(tab="Turbine"));
   parameter Real Mtmin=0 "Turbine minimum-loading coefficient, p.u."
   annotation(Dialog(tab="Turbine"));
-  parameter Real TkzOn=1000 "Generators dropping on-time, s"
-  annotation(Dialog(tab="General"));
-  parameter Real Pg_new=100 "New power of power plant, MW"
-  annotation(Dialog(tab="General"));
+
+  // PQ limits general
+  parameter Real Ti_q = 3.0 "Intagrator time constant, s"
+  annotation(Dialog(tab="PQ_limits"));
+  parameter Real Delta_U_max = 0.15 "Maximum permissible setpoint offset, p.u."
+  annotation(Dialog(tab="PQ_limits"));
+  parameter Real U_min_limit = 0.85 "The absolute minimum setting of the exciter, p.u."
+  annotation(Dialog(tab="PQ_limits"));
+  parameter Real U_max_limit = 1.15 "The absolute maximum of the exciter setpoint, p.u."
+  annotation(Dialog(tab="PQ_limits"));
+  parameter Real Kp_q = 0.15 "Unloading force coefficient, p.u."
+  annotation(Dialog(tab="PQ_limits"));
+
+  // Input variables
+  input Real DeltaIJ;
+  input Real Ssys "system slip";
 
   //------------------------------------------------------------------------------------
+  parameter Real Wc=2*PI*fbaz "frequency of electric current fluctuations";
+
+protected
+  constant Real PI=4*atan(1) "PI-constant";
+
+  // Connector's variables
   Real dUtr "voltage deviation";
   Real dWu "frequency deviation";
   Real dIf "current deviation";
   Real dWf "frequency deviation";
   Real Er "exciter electromotive force";
-  constant Real PI=4*atan(1) "PI-constant";
-  parameter Real Wc=2*PI*fbaz "frequency of electric current fluctuations";
-  parameter Real Xt=0.0 "resistance of step-up transformer and line to IB";
+  Real Mt_pp "Turbine rotation moment actual value";
 
-  // Parameters of power system elements
-  constant Real Ra=0 "active resistance of generator stator winding";
-  constant Real Rt=0 "active resistance of transformer";
+  // Parameters for initialization
   parameter Real EQ(fixed=false) "Auxiliaire EMF of salient-pole generator";
   parameter Real Dg(fixed=false) "Generator power angle";
   parameter Real Uq(fixed=false) "D-axis ARV voltage reference value";
@@ -104,68 +117,101 @@ model SM_without_exciter
   parameter Real PsiR(fixed=false) "field winding flow coupling initial value";
   parameter Real PsiRD(fixed=false) "D-axis damper winding flow coupling initial value";
   parameter Real PsiRQ(fixed=false) "Q-axis damper winding flow coupling initial value";
-
-  Real Uf_full "field winding voltage actual value";
-  Real Xad "D-axis resistance to mutual induction";
-  Real Xaq "Q-axis resistance to mutual induction";
-  Real X2dt "D-axis subtransient reactance of generator and transformer";
-  Real X2qt "Q-axis subtransient reactance of generator and transformer";
-  Real Rs "Sum resistance of stator winding and step-up transformer";
-  Real Xsf "Leakage reactance of field winding";
-  Real Xs1d "D-axis leakage reactance of damping winding";
-  Real Xs1q "Q-axis leakage reactance of damping winding";
-  Real X1 "interim reactance в„–1";
-  Real X2 "interim reactance в„–2";
-  Real X3 "interim reactance в„–3";
-  Real Ugen "generator full voltage actual value, kV";
-  Real Igen "generator stator current value, kA";
+  parameter Real Qg(fixed=false) "Reactive power, MVAR";
   parameter Real Mu0(fixed=false) "Turbine rotation moment initial value";
-  Real Mt_pp "Turbine rotation moment actual value";
-  Real Pgen "Generator active power actual value";
-  Real Qgen "Generator reactive power actual value";
-  Real UdG;
-  Real UqG;
-  Real IdG;
-  Real IqG;
-  input Real DeltaIJ;
-  input Real Ssys "system slip";
 
-  //------------------------------------------------------------------
-  // Integrated Variables
-  Real Yr "field winding flow coupling actual value";
-  Real Yrd "D-axis damper winding flow coupling actual value";
-  Real Yrq "Q-axis damper winding flow coupling actual value";
-  Real s "generator slip";
-  Real DGi "Generator power angle initial value";
-  Real Me "electrical moment";
-  Real Yad "D-axis flow coupling of mutual inductance";
-  Real Yaq "Q-axis flow coupling of mutual inductance";
-  Real iq "Q-axis generator stator winding current actual value";
-  Real id "D-axis generator stator winding current actual value";
-  Real ir "D-axis generator field winding current actual value";
-  Real ird "D-axis generator damper winding current actual value";
-  Real irq "Q-axis generator damper winding current actual value";
-  Real ud "D-axis generator voltage actual value";
-  Real uq "Q-axis generator voltage actual value";
-  Real E11d "EMF, connected with d-axis damper winding";
-  Real E11q "EMF, connected with q-axis damper winding";
-  Real MT_MAX "Turbine overloading coefficient actual value";
-  Real MT_MIN "Turbine minimum-loading coefficient actual value";
+  // Main resistances, p.u. base
   Real Xd "D-axis synchronous reactance actual value";
   Real Xq "Q-axis synchronous reactance actual value";
   Real Xs "Leakage reactance actual value";
   Real X1d "D-axis transient reactance actual value";
   Real X2d "D-axis subtransient reactance actual value";
   Real X2q "Q-axis subtransient reactance actual value";
+  Real Rs "Sum resistance of stator winding and step-up transformer";
   Real Rf "Active resistance of field winding actual value";
   Real R1d "Active resistance of d-axis damper winding actual value";
   Real R1q "Active resistance of q-axis damper winding actual value";
+
+  // Add resistances, p.u. base
+  Real Xad "D-axis resistance to mutual induction";
+  Real Xaq "Q-axis resistance to mutual induction";
+  Real X2dt "D-axis subtransient reactance of generator and transformer";
+  Real X2qt "Q-axis subtransient reactance of generator and transformer";
+  Real Xsf "Leakage reactance of field winding";
+  Real Xs1d "D-axis leakage reactance of damping winding";
+  Real Xs1q "Q-axis leakage reactance of damping winding";
+  Real X1 "interim reactance в„–1";
+  Real X2 "interim reactance в„–2";
+  Real X3 "interim reactance в„–3";
+  Real Rf_p "Active resistance of field winding, p.u.";
+  Real R1d_p "Active resistance of d-axis damper winding, p.u.";
+  Real R1q_p "Active resistance of q-axis damper winding, p.u.";
+
+  // Grid output variables
+  Real UdG, UqG, IdG, IqG;
+public
+  Real Ugen "generator full voltage actual value, kV";
+  Real Igen "generator stator current value, kA";
+  Real Pgen "Generator active power actual value";
+  Real Qgen "Generator reactive power actual value";
+  // dq voltages, currents
+
+  Real iq "Q-axis generator stator winding current actual value";
+  Real id "D-axis generator stator winding current actual value";
+protected
+  Real ir "D-axis generator field winding current actual value";
+  Real ird "D-axis generator damper winding current actual value";
+  Real irq "Q-axis generator damper winding current actual value";
+  Real ud "D-axis generator voltage actual value";
+  Real uq "Q-axis generator voltage actual value";
+
+  // Flux linkages
+  Real Yad "D-axis flow coupling of mutual inductance";
+  Real Yaq "Q-axis flow coupling of mutual inductance";
+  Real Yr "field winding flow coupling actual value";
+  Real Yrd "D-axis damper winding flow coupling actual value";
+  Real Yrq "Q-axis damper winding flow coupling actual value";
+
+  // Add EMF
+  Real E11d "EMF, connected with d-axis damper winding";
+  Real E11q "EMF, connected with q-axis damper winding";
+  // Equations of motion variables
+public
+  Real s "generator slip";
+  Real DGi "Generator power angle initial value";
+  Real Me "electrical moment";
   Real Tj "Inertia coefficient actual value";
   Real f "frequency";
+
+  // Mechanical moment limits
+  Real MT_MAX "Turbine overloading coefficient actual value";
+  Real MT_MIN "Turbine minimum-loading coefficient actual value";
+
+  Real Uf_full "field winding voltage actual value";
+  // P.u. mode parameters
+protected
   parameter Real Ut_pu(fixed=false) "stator voltage, p.u.";
   parameter Real Pg_pu(fixed=false) "Active power, p.u.";
   parameter Real Qg_pu(fixed=false) "Reactive power, p.u.";
 
+  // PQ regulator variables
+  Real Delta_OEL(start = Ut_pu - 1.0);
+  Real Delta_UEL(start = 0.0);
+  Real U_ref_unclamped;
+  Real U_ref_effect;
+  Real error_Q_max;
+  // PQ Limitation variables
+public
+  Real Qmax "Current limit of overexcitation, MVar";
+  Real Qmin "Current limit of underexcitation, MVar";
+  // Auxiliary variables for the interpolator (Modelica syntax requirement)
+protected
+  Real P_clipped_max "Sliced P for Qmax interpolation";
+  Real P_clipped_min "Sliced P for Qmin interpolation";
+  Integer i_max_dummy;
+  Integer i_min_dummy;
+
+public
   OMLET.Interfaces.Pin_v2 Stator_pin annotation (extent=[68,-8; 88,12],
       Placement(transformation(extent={{90,-10},{110,10}}, rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
@@ -223,29 +269,32 @@ initial equation
 
   // equations of currents, voltages, and flux densities
   s = 0;
+  f = 50;
 
-  EQ = sqrt((Ut_pu + ((Ra + Rt)*Pg_pu + (Xq + Xt)*Qg_pu)/Ut_pu)^2 + (((Xq + Xt)*Pg_pu - (Ra + Rt)*Qg_pu)/Ut_pu)^2);
-  Dg = atan((((Xq + Xt)*Pg_pu - (Ra + Rt)*Qg_pu)/Ut_pu)/(Ut_pu + ((Ra + Rt)*Pg_pu + (Xq + Xt)*Qg_pu)/Ut_pu));
+  EQ = sqrt((Ut_pu + (Ra*Pg_pu + Xq*Qg_pu)/Ut_pu)^2 + ((Xq*Pg_pu - Ra*Qg_pu)/Ut_pu)^2);
+  Dg = atan(((Xq*Pg_pu - Ra*Qg_pu)/Ut_pu)/(Ut_pu + (Ra*Pg_pu + Xq*Qg_pu)/Ut_pu));
 
   Uq = Ut_pu*cos(Dg);
   Ud = -Ut_pu*sin(Dg);
 
   PsiR = Eiq + Xsf*Ir;
-  PsiRQ = -Ud - Iq*(Xs + Xt) - Id*(Ra + Rt);
+  PsiRQ = -Ud - Iq*Xs - Id*Ra;
   PsiRD = Eiq;
 
   Ir = -Id + Eiq/Xad;
   Er0 = Eq;
-  Eiq = Uq - Id*(Xs + Xt) + (Ra + Rt)*Iq;
+  Er = Er0;
+  Eiq = Uq - Id*Xs + Ra*Iq;
   Uf = Ir*Rf;
   Eq = Ir*Xad;
 
   if inService_G then
     Qg=min(Qmax, max(Qmin, Qgen));
     Pg=Pgen;
-    Id = ((Uq - EQ)*(Xq + Xt) - (Ra + Rt)*Ud)/((Ra + Rt)^2 + (Xq + Xt)^2);
-    Iq = (-Ud - (Ra + Rt)*Id)/(Xq + Xt);
+    Id = ((Uq - EQ)*Xq - Ra*Ud)/(Ra^2 + Xq^2);
+    Iq = (-Ud - Ra*Id)/Xq;
     Mu0 = EQ*Iq;
+    Mt_pp = Mu0;
     DGi = Dg;
     Yr = PsiR;
     Yrd = PsiRD;
@@ -279,12 +328,36 @@ equation
     pq_table.Qmin,
     P_clipped_min);
 
+  // Realization of PQ-limits
+
+  // 1. Upper limt (OEL): hold Delta_OEL in range [0, Delta_U_max]
+  if (Delta_OEL <= 0.0 and (Qgen - Qmax) < 0.0) or (Delta_OEL >= Delta_U_max and (Qgen - Qmax) > 0.0) then
+    der(Delta_OEL) = 0.0;
+  else
+    der(Delta_OEL) = ((Qgen - Qmax) / Sbaz) / Ti_q;
+  end if;
+
+  // 2. Lower limit (UEL): hold Delta_UEL in range [-Delta_U_max, 0]
+  if (Delta_UEL >= 0.0 and (Qgen - Qmin) > 0.0) or (Delta_UEL <= -Delta_U_max and (Qgen - Qmin) < 0.0) then
+    der(Delta_UEL) = 0.0;
+  else
+    der(Delta_UEL) = ((Qgen - Qmin) / Sbaz) / Ti_q;
+  end if;
+
+  error_Q_max = max(0.0, (Qgen - Qmax) / Sbaz);
+
+  // 3. Intermediate set calculation
+  U_ref_unclamped = Ut_pu - (Delta_OEL + Kp_q * error_Q_max) - Delta_UEL;
+
+  // 4. Strict clamp (protection of loosing synchronism)
+  U_ref_effect = if Q_limit_cond then max(U_min_limit, min(U_max_limit, U_ref_unclamped)) else Ut_pu;
+
   //-------------Calculated parameters of system----------------
   Xad = Xd - Xs;
   Xaq = Xq - Xs;
-  X2dt = X2d + Xt;
-  X2qt = X2q + Xt;
-  Rs = Ra + Rt;
+  X2dt = X2d;
+  X2qt = X2q;
+  Rs = Ra;
   Xsf = 1/(1/(X1d - Xs) - 1/Xad);
   Xs1d = 1/(1/(X2d - Xs) - 1/Xad - 1/Xsf);
   Xs1q = 1/(1/(X2q - Xs) - 1/Xaq);
@@ -302,39 +375,54 @@ equation
   X2q = if time < TkzOn then X2q_p*Sbaz/Pnom*cosfi_nom else X2q_p*Sbaz/Pnom*cosfi_nom*Pg/Pg_new;
 
   Rf_p = (Xad+Xsf)/Wc/Td0;
-  R1d_p = (Xs1d+(1/((1/Xad)+(1/Xsf))))/Wc/T2d_p;
-  R1q_p = (Xs1q+(1/((1/Xaq))))/Wc/T2q_p;
+  R1d_p = (Xs1d+(1/((1/Xad)+(1/Xsf))))/Wc/T2d0_p;
+  R1q_p = (Xs1q+(1/((1/Xaq))))/Wc/T2q0_p;
   Rf = if time < TkzOn then Rf_p else Rf_p*Pg/Pg_new;
   R1d = if time < TkzOn then R1d_p else R1d_p*Pg/Pg_new;
   R1q = if time < TkzOn then R1q_p else R1q_p*Pg/Pg_new;
   //--------------------------------------------------------------------------------
 
-  der(DGi) = Wc*s;
-
+  //Differential equations for flux linkages//
   der(Yr) = Wc*(Uf_full - Rf*ir);
   der(Yrd) = -Wc*R1d*ird;
   der(Yrq) = -Wc*R1q*irq;
+
+  //Equations of motion//
+  der(DGi) = Wc*s;
   der(s) = (Mt_pp/(1+s) - Me/(1+s) - Kd/2*s)/Tj;
 
+  //Full excitation winding voltage//
   Uf_full = Rf*Er/Xad;
 
-  //----------------------------------------
-
+  //Electromagnetic moment//
   Me = Yad*iq - Yaq*id;
+
+  //Excitation and damping windings currents//
   ir = (Yr - Yad)/Xsf;
   ird = (Yrd - Yad)/Xs1d;
   irq = (Yrq - Yaq)/Xs1q;
+
+  //Stator currents//
   id = if not inService_G then 0 else if time >= TgenOff and time < TgenOff + dTgenOff then 0 else ((uq -
     E11q)*X2qt - Rs*(ud + E11d))/(X2dt*X2qt + Rs^2);
   iq = if not inService_G then 0 else if time >= TgenOff and time < TgenOff + dTgenOff then 0 else (-ud -
     E11d - Rs*id)/X2qt;
+
+  //Ancillary EMF//
   E11d = X3*Yrq;
   E11q = X1*Yr + X2*Yrd;
+
+  //Main flux linkages//
   Yad = E11q + id*(X2d - Xs);
   Yaq = E11d + iq*(X2q - Xs);
+
+  //Grid variables//
   Ugen = (sqrt(ud^2 + uq^2))*Ugnom;
   Igen = (sqrt(IqG^2 + IdG^2))*Sbaz/sqrt(3)/Ugnom;
-  dUtr = sqrt(ud^2 + uq^2) - Ut_pu;
+  Pgen = (uq*iq + ud*id)*Sbaz;
+  Qgen = (-uq*id + ud*iq)*Sbaz;
+
+  dUtr = sqrt(ud^2 + uq^2) - U_ref_effect;
   dWu = Wc*Ssys;
   dWf = if UqG > 0.0 or UqG < 0.0 then atan2(UdG, UqG) else atan2(UdG, 0.001);
   dIf = (ir - Ir)*Xad;
@@ -343,10 +431,6 @@ equation
   MT_MIN = if time < TkzOn then Mtmin*Pg_pu else Pg_new/Sbaz - 0.01;
   MT_MAX = if time < TkzOn then Mtmax*Pg_pu else Pg_new/Sbaz + 0.01;
 
-  //--------------------------------------------------------------------------------
-
-  Pgen = (uq*iq + ud*id)*Sbaz;
-  Qgen = (-uq*id + ud*iq)*Sbaz;
   //-----------------------------------------------------------
   uq = UqG*cos(DeltaIJ) - UdG*sin(DeltaIJ);
   ud = UqG*sin(DeltaIJ) + UdG*cos(DeltaIJ);

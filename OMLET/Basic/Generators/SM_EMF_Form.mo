@@ -4,7 +4,7 @@ model SM_EMF_Form
   outer SysData sysData;
 
   // PQ-diagram parameter
-  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.TVV_500_2;
+  parameter OMLET.Data.PQ_CapabilityTable pq_table=OMLET.Data.PQ_without_limits;
 
   parameter Boolean inService_G = true "Generator topological condition"
   annotation(Dialog(tab="General"));
@@ -14,6 +14,8 @@ model SM_EMF_Form
    annotation(Dialog(tab="General"));
   parameter Real Kd=0 "damping coefficient"
   annotation(Dialog(tab="Synchronous machine"));
+  parameter Boolean Q_limit_cond = true "Q-limits on(off)"
+  annotation(Dialog(tab="General"));
 
   //------------------------------------------------------------------------------------
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MWA"
@@ -62,9 +64,9 @@ model SM_EMF_Form
    annotation(Dialog(tab="Synchronous machine"));
   parameter Real Td0=10 "D-axis transient time constant, s"
    annotation(Dialog(tab="Synchronous machine"));
-  parameter Real T2d_p=0.02 "D-axis subtransient time constant, s"
+  parameter Real T2d0_p=0.02 "D-axis subtransient time constant, s"
    annotation(Dialog(tab="Synchronous machine"));
-  parameter Real T2q_p=0.05 "Q-axis subtransient time constant, s"
+  parameter Real T2q0_p=0.05 "Q-axis subtransient time constant, s"
    annotation(Dialog(tab="Synchronous machine"));
 
   parameter Real TregOff=50 "Turbine speed regulator off-time, s"
@@ -85,7 +87,7 @@ model SM_EMF_Form
   parameter Real Wc=2*PI*fbaz;
   parameter Real Xt=0.0;
 
-  constant Real Ra=0;
+  parameter Real Ra=0.001;
   constant Real Rt=0;
   parameter Real EQ(fixed=false);
   parameter Real Dg(fixed=false);
@@ -117,6 +119,18 @@ model SM_EMF_Form
   parameter Real Ut_pu(fixed=false);
   parameter Real Pg_pu(fixed=false);
   parameter Real Qg_pu(fixed=false);
+
+  Real Delta_OEL(start = Ut_pu - 1.0);
+  Real Delta_UEL(start = 0.0);
+  Real U_ref_unclamped;
+  Real U_ref_effect;
+  Real error_Q_max;
+
+  parameter Real Ti_q = 3.0 "Intagrator time constant, s";
+  parameter Real Delta_U_max = 0.15 "Maximum permissible setpoint offset, p.u.";
+  parameter Real U_min_limit = 0.85 "The absolute minimum setting of the exciter, p.u.";
+  parameter Real U_max_limit = 1.15 "The absolute maximum of the exciter setpoint, p.u.";
+  parameter Real Kp_q = 0.15 "Unloading force coefficient, p.u.";
 
   OMLET.Interfaces.Pin_v2 Stator_pin annotation (extent=[68,-8; 88,12],
       Placement(transformation(extent={{90,-10},{110,10}}, rotation=0),
@@ -208,6 +222,30 @@ equation
   (Qmax, i_max_dummy) = Modelica.Math.Vectors.interpolate(pq_table.P_max, pq_table.Qmax, P_clipped_max);
   (Qmin, i_min_dummy) = Modelica.Math.Vectors.interpolate(pq_table.P_min, pq_table.Qmin, P_clipped_min);
 
+  // Realization of PQ-limits
+
+  // 1. Upper limt (OEL): hold Delta_OEL in range [0, Delta_U_max]
+  if (Delta_OEL <= 0.0 and (Qgen - Qmax) < 0.0) or (Delta_OEL >= Delta_U_max and (Qgen - Qmax) > 0.0) then
+    der(Delta_OEL) = 0.0;
+  else
+    der(Delta_OEL) = ((Qgen - Qmax) / Sbaz) / Ti_q;
+  end if;
+
+  // 2. Lower limit (UEL): hold Delta_UEL in range [-Delta_U_max, 0]
+  if (Delta_UEL >= 0.0 and (Qgen - Qmin) > 0.0) or (Delta_UEL <= -Delta_U_max and (Qgen - Qmin) < 0.0) then
+    der(Delta_UEL) = 0.0;
+  else
+    der(Delta_UEL) = ((Qgen - Qmin) / Sbaz) / Ti_q;
+  end if;
+
+  error_Q_max = max(0.0, (Qgen - Qmax) / Sbaz);
+
+  // 3. Intermediate set calculation
+  U_ref_unclamped = Ut_pu - (Delta_OEL + Kp_q * error_Q_max) - Delta_UEL;
+
+  // 4. Strict clamp (protection of loosing synchronism)
+  U_ref_effect = if Q_limit_cond then max(U_min_limit, min(U_max_limit, U_ref_unclamped)) else Ut_pu;
+
   // Пересчет параметров на системную базу
   Xad = Xd - Xs;
 
@@ -220,15 +258,7 @@ equation
   Tj  = if time < TkzOn then Tj_p*Pnom/Sbaz else Tj_p*Pnom/Sbaz*Pg_new/Pg;
 
   // --- ДИФФЕРЕНЦИАЛЬНЫЕ УРАВНЕНИЯ МОДЕЛИ ПГО (РУСТАБ) ---
-  Td0*der(Eqp) = Er - Eqp + id*(Xd - X1d);
-  T2d_p*der(Eqpp) = Eqp - Eqpp + id*(X1d - X2d);
-  T2q_p*der(Edpp) = -Edpp - iq*(Xq - X2q);
 
-  der(DGi) = Wc*s;
-  der(s)   = (Mt_pp/(1+s) - Me/(1+s) - Kd/2*s)/Tj;
-
-  MT_MIN = if time < TkzOn then Mtmin*Pg_pu else Pg_new/Sbaz - 0.01;
-  MT_MAX = if time < TkzOn then Mtmax*Pg_pu else Pg_new/Sbaz + 0.01;
 
   // --- АЛГЕБРАИЧЕСКИЕ СВЯЗИ СТАТОРА И ТОКОВ ---
   id = if not inService_G then 0 else if time >= TgenOff and time < TgenOff + dTgenOff then 0 else (uq - Eqpp)/X2d;

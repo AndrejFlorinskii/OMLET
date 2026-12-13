@@ -5,10 +5,10 @@ model El_Braking_Series
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA";
   parameter Real Unom=20 "Nominal voltage, kV";
   parameter Real Rline=0.25 "Active resistance of electrical braking device, Ω";
-  parameter Real Rl(fixed=false) "Active resistance of electrical braking device, p.u.";
-  //---------------------------------------------
   parameter Real TLineOff=1000 "Time of electrical braking";
   parameter Real dTLineOff=10 "Duration of electrical braking";
+protected
+  parameter Real Rl(fixed=false) "Active resistance of electrical braking device, p.u.";
   //---------------------------------------------
 
   Real U1d "D-axis voltage at the beginning of series electrical braking";
@@ -21,6 +21,8 @@ model El_Braking_Series
   Real U1m "Full voltage at the beginning of series electrical braking";
   Real U2m "Full voltage at the end of series electrical braking";
   Real RL "Actual resistanse of series electrical braking";
+
+public
   OMLET.Interfaces.Pin_v2 inp annotation (extent=[-98,0; -78,20],
       Placement(transformation(extent={{-110,-26},{-90,-6}}, rotation=0),
         iconTransformation(extent={{-110,-26},{-90,-6}})));

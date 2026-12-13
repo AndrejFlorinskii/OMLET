@@ -7,87 +7,87 @@ model SM_with_exciter_and_AVR_SD
     Placement(transformation(extent={{90,-10},{110,10}}, rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
   parameter Real TgenOff=1000 "Time of generator's disconnection, s"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
   parameter Real dTgenOff=10 "Duration of generator's disconnection, s"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
   parameter Real Pg=100 "Active power, MW"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Ut=20 "ARV voltage reference value, kV"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Pnom=100 "Nominal maschine active power"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Ugnom=20 "Nominal stator voltage, kV"
-  annotation(Dialog(tab="Synchronous machine"));
-  parameter Real Sbaz=1000 "Bazis power, MWA"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
+  parameter Real Sbaz=sysData.Sbaz "Bazis power, MWA"
+  annotation(Dialog(tab="General"), HideResult=true);
   parameter Real Xd_p=1.869 "D-axis synchronous reactance, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Xq_p=1.869 "Q-axis synchronous reactance, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Xs_p=0.194 "Leakage reactance of stator winding, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real X1d_p=0.3016 "D-axis transient reactance, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
-  parameter Real X2q_p=0.2337 "Q-axis subtransient reactance, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real X2d_p=0.2337 "D-axis subtransient reactance, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
+  parameter Real X2q_p=0.2337 "Q-axis subtransient reactance, p.u."
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Tj_p=7 "Inertia coefficient, s"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Td0=10 "D-axis transient time constant, s"
-  annotation(Dialog(tab="Synchronous machine"));
-  parameter Real T2d_p=0.02 "D-axis subtransient time constant, s"
-  annotation(Dialog(tab="Synchronous machine"));
-  parameter Real T2q_p=0.05 "Q-axis subtransient time constant, s"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
+  parameter Real T2d0_p=0.02 "D-axis subtransient time constant, s"
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
+  parameter Real T2q0_p=0.05 "Q-axis subtransient time constant, s"
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Sigma=0.0475 "Turbine statism coefficient, p.u."
-  annotation(Dialog(tab="Turbine"));
+  annotation(Dialog(tab="Turbine"), HideResult=true);
   parameter Real TregOff=50 "Turbine speed regulator off-time, s"
-  annotation(Dialog(tab="Turbine"));
+  annotation(Dialog(tab="Turbine"), HideResult=true);
   parameter Real Mtmax=1.1 "Turbine overloading coefficient, p.u."
-  annotation(Dialog(tab="Turbine"));
+  annotation(Dialog(tab="Turbine"), HideResult=true);
   parameter Real Mtmin=0 "Turbine minimum-loading coefficient, p.u."
-  annotation(Dialog(tab="Turbine"));
+  annotation(Dialog(tab="Turbine"), HideResult=true);
   parameter Real TkzOn=1000 "Generators dropping on-time, s"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
   parameter Real Pg_new=100 "New power of HPP, MW"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
   parameter Real Kemax=2.0 "Multiplicity of forcing on, p.u."
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   parameter Real Kemin=-0.6 "Multiplicity of forcing off, p.u."
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   parameter Real K0u=-10 "Voltage deviation control coefficient"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real K1u=0 "Voltage derivative control coefficient"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real K0w=0 "Frequency deviation control coefficient"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real K1if=0 "Rotor current derivative control coefficient"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real K1w=0 "Frequency derivative control coefficient"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real Uforc=0.85 "Voltage of field forcing input"
-  annotation(Dialog(tab="Forcing"));
+  annotation(Dialog(tab="Forcing"), HideResult=true);
   parameter Real Udeforc=0.9 "Voltage of field forcing removing"
-  annotation(Dialog(tab="Forcing"));
+  annotation(Dialog(tab="Forcing"), HideResult=true);
   parameter Real Tforcedelay=0.1 "Delay of field forcing removing"
-  annotation(Dialog(tab="Forcing"));
+  annotation(Dialog(tab="Forcing"), HideResult=true);
   parameter Real DL0=0
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real Tokp=0.05 "The main channel of regulation time constant"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real cosfi_nom=0.85 "Nominal maschine power coefficient, p.u."
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real n_gen=1 "Number of generators"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
 
   parameter Boolean displayPowerFlow=true "Display power flow"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
 
-  parameter Real fbaz=G.sysData.fbaz "Bazic frequency, Hz"
-   annotation(Dialog(tab="General"));
+  parameter Real fbaz=sysData.fbaz "Bazic frequency, Hz"
+   annotation(Dialog(tab="General"), HideResult=true);
   parameter Data.PQ_CapabilityTable pq_table=OMLET.Data.TVV_500_2
-   annotation(Dialog(tab="Synchronous machine"));
+   annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   Excitation_systems.Regulators.AVR_SD AVR(
     K0u=K0u,
     K1u=K1u,
@@ -101,14 +101,8 @@ model SM_with_exciter_and_AVR_SD
     Umax=Umax,
     Umin=Umin,
     Tokp=Tokp,
-    Qgen=G.Qgen,
-    Qmax=G.Qmax,
-    Qmin=G.Qmin,
-    inService=inService,
     inService_1=inService_1)
     annotation (Placement(transformation(extent={{-196,-30},{-118,46}})));
-  parameter Boolean inService=true "Reactive power limiter condition"
-  annotation(Dialog(tab="AVR"));
   Excitation_systems.Exciters.Exciter exciter(
     Te=Te,
     Kemax=Kemax,
@@ -118,7 +112,8 @@ model SM_with_exciter_and_AVR_SD
     Kif_exc=Kif_exc,
     Ku_exc=Ku_exc)
     annotation (Placement(transformation(extent={{-78,-20},{-24,18}})));
-  OMLET.Basic.Generators.SM_without_exciter G(
+  SM_without_exciter                        G(
+    pq_table=pq_table,
     inService_G=inService_G,
     TgenOff=TgenOff,
     dTgenOff=dTgenOff,
@@ -138,8 +133,6 @@ model SM_with_exciter_and_AVR_SD
     X2q_p=X2q_p,
     Tj_p=Tj_p,
     Td0=Td0,
-    T2d_p=T2d_p,
-    T2q_p=T2q_p,
     TregOff=TregOff,
     Mtmax=Mtmax,
     Mtmin=Mtmin,
@@ -147,29 +140,43 @@ model SM_with_exciter_and_AVR_SD
     Pg_new=Pg_new)
     annotation (Placement(transformation(extent={{-18,-46},{74,46}})));
   parameter Real Te=0.02 "Exciter time constant, s"
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   parameter Boolean selfExcitation=true "Sign of self‑excitation (dependence on Ut)"
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   parameter Real Umax=6 "AVR upper limit"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real Umin=-6 "AVR lower limit"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Boolean inService_1=true "AVR_signal limiter condition"
-  annotation(Dialog(tab="AVR"));
+  annotation(Dialog(tab="AVR"), HideResult=true);
   parameter Real Kd=0 "damping coefficient"
-  annotation(Dialog(tab="Synchronous machine"));
+  annotation(Dialog(tab="Synchronous machine"), HideResult=true);
   parameter Real Kig_exc=1.0
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   parameter Real Kif_exc=1.0
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   parameter Real Ku_exc=1.0
-  annotation(Dialog(tab="Exciter"));
+  annotation(Dialog(tab="Exciter"), HideResult=true);
   Turbines.ASR_Regulator_ ASR(Sigma=Sigma, Tauc=Tauc)
     annotation (Placement(transformation(extent={{-80,-100},{-20,-56}})));
   parameter Real Tauc=0.15 "Slip deviation time constant"
-   annotation(Dialog(tab="Turbine"));
+   annotation(Dialog(tab="Turbine"), HideResult=true);
   parameter Boolean inService_G=true "Generator topological condition"
-  annotation(Dialog(tab="General"));
+  annotation(Dialog(tab="General"), HideResult=true);
+  parameter Real Delta_U_max=0.15 "Maximum permissible setpoint offset, p.u."
+  annotation(Dialog(tab="PQ_limits"), HideResult=true);
+  parameter Real U_min_limit=0.85
+    "The absolute minimum setting of the exciter, p.u."
+  annotation(Dialog(tab="PQ_limits"), HideResult=true);
+  parameter Real U_max_limit=1.15
+    "The absolute maximum of the exciter setpoint, p.u."
+  annotation(Dialog(tab="PQ_limits"), HideResult=true);
+  parameter Real Kp_q=0.15 "Unloading force coefficient, p.u."
+    annotation(Dialog(tab="PQ_limits"), HideResult=true);
+  parameter Real Ti_q=3.0 "Intagrator time constant, s"
+    annotation(Dialog(tab="PQ_limits"), HideResult=true);
+  parameter Boolean Q_limit_cond=true "Q-limits on(off)"
+    annotation(Dialog(tab="PQ_limits"), HideResult=true);
 equation
 
   connect(AVR.dV1_pin, AVR.dV_pin) annotation (Line(
@@ -245,7 +252,7 @@ equation
           -18,-17.48}},
       color={255,255,0},
       thickness=0.5));
-  annotation (
+  annotation(Dialog(tab="AVR"),
     Coordsys(
       extent=[-100, -100; 100, 100],
       grid=[2, 2],

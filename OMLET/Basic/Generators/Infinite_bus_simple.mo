@@ -9,27 +9,40 @@ model Infinite_bus_simple
   Turbines.ASR_Regulator_   ASC_Regulator_1(Sigma=Sigma, Tauc=Tauc)
     annotation (Placement(transformation(extent={{-72,-22},{-18,24}})));
 
-  parameter Real Ut=1 "ARV voltage reference value";
+  parameter Real Ut=330 "ARV voltage reference value"
+  annotation(HideResult=true);
 
-  parameter Real X1d_p=0.3016 "D-axis transient reactance";
+  parameter Real X1d_p=0.3016 "D-axis transient reactance"
+    annotation(HideResult=true);
 
-  parameter Real Mtmax=1.1 "Turbine overloading coefficient";
-  parameter Real Mtmin=0 "Turbine minimum-loading coefficient";
+  parameter Real Mtmax=1.1 "Turbine overloading coefficient"
+    annotation(HideResult=true);
+  parameter Real Mtmin=-1.1 "Turbine minimum-loading coefficient"
+    annotation(HideResult=true);
 
-  parameter Real Sigma=0.0001 "Slip deviation control coefficient";
-  parameter Real Tauc=0.0001 "Slip deviation time constant";
+  parameter Real Sigma=0.0001 "Slip deviation control coefficient"
+    annotation(HideResult=true);
+  parameter Real Tauc=0.0001 "Slip deviation time constant"
+    annotation(HideResult=true);
 
-  parameter Boolean displayPowerFlow=true "Display power flow";
+  parameter Boolean displayPowerFlow=true "Display power flow"
+    annotation(HideResult=true);
 
-  parameter Real Sbaz=1000 "Bazis power, MWA";
-  parameter Real fbaz=G.sysData.fbaz "Bazic frequency, Hz";
+  parameter Real Sbaz=sysData.Sbaz "Bazis power, MWA"
+    annotation(HideResult=true);
+  parameter Real fbaz=sysData.fbaz "Bazic frequency, Hz"
+    annotation(HideResult=true);
   parameter Real Qmax=9999
-    "Текущий предел перевозбуждения, МВар";
+    "Текущий предел перевозбуждения, МВар"
+      annotation(HideResult=true);
   parameter Real Qmin=-9999
-    "Текущий предел недовозбуждения, МВар";
+    "Текущий предел недовозбуждения, МВар"
+      annotation(HideResult=true);
   parameter Real cosfi_nom=0.9
-    "Nominal maschine power coefficient, p.u.";
-  parameter Real Pnom=10000 "Set PV-generator power";
+    "Nominal maschine power coefficient, p.u."
+      annotation(HideResult=true);
+  parameter Real Pnom=10000 "Set PV-generator power"
+    annotation(HideResult=true);
   OMLET.Basic.Generators.Infinite_bus_Mashine_simple G(
     Sbaz=Sbaz,
     fbaz=fbaz,
@@ -45,10 +58,13 @@ model Infinite_bus_simple
     Mtmin=Mtmin,
     TregOff=TregOff)
     annotation (Placement(transformation(extent={{-2,-36},{70,36}})));
-  parameter Real Ugnom=330 "Nominal voltage";
-  parameter Real Tj_p=7 "Inertia coefficient";
+  parameter Real Ugnom=330 "Nominal voltage"
+    annotation(HideResult=true);
+  parameter Real Tj_p=7 "Inertia coefficient"
+    annotation(HideResult=true);
 
-  parameter Real TregOff=50 "Turbine speed regulator off-time, s";
+  parameter Real TregOff=50 "Turbine speed regulator off-time, s"
+    annotation(HideResult=true);
 initial equation
     ASC_Regulator_1.out_pin.Signal = G.Me;
 

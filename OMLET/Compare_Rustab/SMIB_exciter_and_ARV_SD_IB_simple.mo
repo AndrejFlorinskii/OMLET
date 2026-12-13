@@ -84,8 +84,8 @@ model SMIB_exciter_and_ARV_SD_IB_simple
     X2d_p=0.165,
     X1d_p=0.241,
     Td0=9.2,
-    T2d_p=0.04,
-    T2q_p=0.05,
+    T2d0_p=0.02,
+    T2q0_p=0.05,
     Sigma=0.0475,
     K0u=20,
     Uforc=0,
@@ -95,7 +95,6 @@ model SMIB_exciter_and_ARV_SD_IB_simple
     displayPowerFlow=globalDisplay_S,
     fbaz=sysData.fbaz,
     pq_table=OMLET.Data.TVV_500_2,
-    inService=true,
     Te=0.12,
     selfExcitation=true,
     AVR(

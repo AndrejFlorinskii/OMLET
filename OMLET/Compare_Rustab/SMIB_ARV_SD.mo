@@ -37,8 +37,6 @@ model SMIB_ARV_SD
     X2d_p=0.235,
     X1d_p=0.355,
     Td0=9.2,
-    T2d_p=0.04,
-    T2q_p=0.5,
     Sigma=0.0475,
     K0u=20,
     Uforc=0.85,
@@ -46,13 +44,11 @@ model SMIB_ARV_SD
     Tforcedelay=0,
     cosfi_nom=0.8,
     displayPowerFlow=globalDisplay_S,
-    G(
-      ud(start=-0.033826773074383566),
+    G(ud(start=-0.033826773074383566),
       uq(start=1.020381381777528),
       Qg(start=71.82930755615234)),
     fbaz=sysData.fbaz,
-    pq_table=OMLET.Data.TVV_500_2,
-    inService=true)
+    pq_table=OMLET.Data.TVV_500_2)
     annotation (Placement(transformation(extent={{-102,-6},{-62,26}})));
   OMLET.Basic.Generators.Infinite_bus G2(
     ASC_Regulator_1(SlipDeviation(x(start={0.009356128051877022})), SlipI_Dif(x(

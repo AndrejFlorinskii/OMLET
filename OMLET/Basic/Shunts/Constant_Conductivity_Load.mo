@@ -3,24 +3,27 @@ model Constant_Conductivity_Load
   outer SysData sysData;
 
   parameter Boolean inService = true "Load topological condition";
-
+  parameter Real Unom = 20;
   parameter Real Sbaz=sysData.Sbaz "Bazic power, MVA";
-  parameter Real Unom=330 "Nominal load voltage, kV";
   parameter Real Pn=10 "Active load, MW";
   parameter Real Qn=1 "Reactive load, MVar";
-  parameter Real Gn(fixed=false) "Active load, S";
-  parameter Real Bn(fixed=false) "Reactive load, S";
   //-------------------------------------------------------------
   parameter Real TloadOff=1000 "Time of load disconnection, s";
   parameter Real dTloadOff=10 "Duration of load disconnection, s";
   parameter Real Koff=0.7 "Degree of load disconnection, p.u.";
 
   parameter Boolean displayPowerFlow = true;
+
+protected
+  parameter Real Gn(fixed=false) "Active load, S";
+  parameter Real Bn(fixed=false) "Reactive load, S";
   //-------------------------------------------------------------
   Real Udn "D-axis voltage of load";
   Real Uqn "Q-axis voltage of load";
   Real Iqn "D-axis current of load";
   Real Idn "Q-axis current of load";
+
+public
   Real Pn_fact "Active power of load fact";
   Real Qn_fact "Reactive power of load fact";
   OMLET.Interfaces.Pin_v2 inp annotation (

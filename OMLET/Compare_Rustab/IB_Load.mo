@@ -19,8 +19,7 @@ model IB_Load
     cosfi_nom=0.9,
     Ugnom=330,
     Tj_p=500,
-    G(
-      Pg(start=-495.3849792480469),
+    G(Pg(start=-495.3849792480469),
       Ut=340,
       Qgen(start=-0.7352029085159302)))
     annotation (Placement(transformation(extent={{98,-6},{68,26}})));

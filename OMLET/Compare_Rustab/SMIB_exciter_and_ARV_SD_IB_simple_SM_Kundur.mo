@@ -45,7 +45,8 @@ model SMIB_exciter_and_ARV_SD_IB_simple_SM_Kundur
     I12d(start=-0.011179720982909203),
     I12q(start=0.24800440669059753),
     Idc2(start=0.018508361652493477),
-    Iqc2(start=-0.00041390713886357844))
+    Iqc2(start=-0.00041390713886357844),
+    inService=true)
     annotation (Placement(transformation(extent={{14,-10},{40,26}})));
   OMLET.Basic.Buses.Bus node_1(Unom=20, displayVoltage=globalDisplay_U)
     annotation (Placement(transformation(extent={{-54,-2},{-34,22}})));
@@ -83,11 +84,10 @@ model SMIB_exciter_and_ARV_SD_IB_simple_SM_Kundur
     X2d_p=0.165,
     X1d_p=0.241,
     Td0=9.2,
-    T2d_p=0.04,
-    T2q_p=0.05,
+    T2d0_p=0.04,
+    T2q0_p=0.05,
     Sigma=0.0475,
     K0u=20,
-    K1u=0,
     Uforc=0,
     Udeforc=0,
     Tforcedelay=0,
@@ -95,7 +95,6 @@ model SMIB_exciter_and_ARV_SD_IB_simple_SM_Kundur
     displayPowerFlow=globalDisplay_S,
     fbaz=sysData.fbaz,
     pq_table=OMLET.Data.TVV_500_2,
-    inService=true,
     Te=0.12,
     selfExcitation=true,
     AVR(
@@ -114,7 +113,11 @@ model SMIB_exciter_and_ARV_SD_IB_simple_SM_Kundur
     Ku_exc=1,
     ASR(Time_constant(x(start={0.5}))),
     Tauc=0.08,
-    G(id(start=-0.40969958901405334), iq(start=0.2738809287548065)))
+    G(T2d0_p=0.04,
+      T2q0_p=0.05,
+      id(start=-0.40969958901405334),
+      iq(start=0.2738809287548065)),
+    Q_limit_cond=true)
     annotation (Placement(transformation(extent={{-98,-6},{-52,26}})));
   OMLET.Basic.Branches.HVline Line_2(
     Rline=2.5,
@@ -186,5 +189,6 @@ equation
                 pattern = LinePattern.None,
                 fillPattern = FillPattern.Solid,
                 points={{-22,56},{60,0},{-22,-52},{-22,56}})}),
-    Diagram(coordinateSystem(extent={{-80,-60},{100,40}})));
+    Diagram(coordinateSystem(extent={{-80,-60},{100,40}})),
+    __Dymola_selections={Selection(name="EMT analysis", override=true)});
 end SMIB_exciter_and_ARV_SD_IB_simple_SM_Kundur;

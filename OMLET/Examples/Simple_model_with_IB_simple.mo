@@ -5,7 +5,7 @@ model Simple_model_with_IB_simple
   parameter Boolean globalDisplay_U = true;
   parameter Boolean globalDisplay_S = true;
 
-  Basic.Generators.SM_with_AVR G1(
+  Basic.Generators.SM_with_AVR G(
     TregOff=50,
     AVR(
       K0u=20,
@@ -34,8 +34,8 @@ model Simple_model_with_IB_simple
     X2d_p=0.235,
     X1d_p=0.355,
     Td0=9.2,
-    T2d_p=0.04,
-    T2q_p=0.5,
+    T2d0_p=0.02,
+    T2q0_p=0.05,
     Sigma=0.0475,
     K0u=20,
     Uforc=0.85,
@@ -43,14 +43,13 @@ model Simple_model_with_IB_simple
     Tforcedelay=0,
     cosfi_nom=0.8,
     displayPowerFlow=globalDisplay_S,
-    G(
-      ud(start=-0.033826773074383566),
+    G(ud(start=-0.033826773074383566),
       uq(start=1.020381381777528),
       Qg(start=78.32073974609375)),
     fbaz=sysData.fbaz,
     pq_table=OMLET.Data.TVV_500_2)
     annotation (Placement(transformation(extent={{-110,-6},{-78,26}})));
-  Basic.Generators.Infinite_bus G2(
+  Basic.Generators.Infinite_bus IB(
     ASC_Regulator_1(SlipDeviation(x(start={2.3845495771766508E-15})), SlipI_Dif(
           x(start={0.5073677897453308}))),
     Mtmin=-1.1,
@@ -81,8 +80,8 @@ model Simple_model_with_IB_simple
     G(Pg(start=507.3677978515625), Qg(start=91.8717269897461)),
     Qmax=9999,
     Qmin=-9999) annotation (Placement(transformation(extent={{90,-6},{60,26}})));
-  Basic.Transformers.Transformer Transformer_NU1(
-    Sbaz=Transformer_NU1.sysData.Sbaz,
+  Basic.Transformers.Transformer Transformer(
+    Sbaz=Transformer.sysData.Sbaz,
     n_step=2,
     Rtrans=0.8,
     Xtrans=20,
@@ -91,7 +90,7 @@ model Simple_model_with_IB_simple
     I2d(start=-0.07897039502859116),
     I2q(start=0.5000495910644531))
     annotation (Placement(transformation(extent={{-36,-6},{-10,24}})));
-  Basic.Branches.HVline HVline_NU1(
+  Basic.Branches.HVline HVline(
     Rline=2.5,
     Xline=29,
     Bline1=170,
@@ -125,37 +124,31 @@ model Simple_model_with_IB_simple
     annotation (Placement(transformation(extent={{-76,-2},{-54,20}})));
 equation
   // the formula of the derivative of the angle
-  der(delta_G1_G2) = G2.G.Wc*(G2.G.s - G1.G.s);
+  der(delta_G1_G2) =IB.G.Wc*(IB.G.s - G.G.s);
 
   // the equations of the relation of power and mutual angles
-  G2.G.DeltaIJ = 0;
-  G1.G.DeltaIJ = delta_G1_G2;
+  IB.G.DeltaIJ = 0;
+  G.G.DeltaIJ = delta_G1_G2;
 
   // equating of basis slip to G2 generator's slip
-  G1.G.Ssys = G2.G.s;
-  G2.G.Ssys = G2.G.s;
+  G.G.Ssys = IB.G.s;
+  IB.G.Ssys =IB.G.s;
 
-  connect(node_1.bus_pin, Transformer_NU1.inp) annotation (Line(points={{-46.125,
-          9.12},{-46.125,9.75},{-36,9.75}},
-                                         color={28,108,200}));
-  connect(HVline_NU1.out, node_3.bus_pin) annotation (Line(points={{40,10.7},
-          {40,10},{48,10},{48,9.12},{47.875,9.12}},
-                                                color={28,108,200}));
-  connect(node_3.bus_pin, G2.inp) annotation (Line(points={{47.875,9.12},{
+  connect(node_1.bus_pin, Transformer.inp) annotation (Line(points={{-46.125,
+          9.12},{-46.125,9.75},{-36,9.75}}, color={28,108,200}));
+  connect(HVline.out, node_3.bus_pin) annotation (Line(points={{40,10.7},{40,10},
+          {48,10},{48,9.12},{47.875,9.12}}, color={28,108,200}));
+  connect(node_3.bus_pin,IB. inp) annotation (Line(points={{47.875,9.12},{
           47.875,10},{60,10}},
                         color={28,108,200}));
-  connect(Transformer_NU1.out, bus.bus_pin) annotation (Line(points={{-10,
-          9.75},{-10,9.12},{3.875,9.12}},
-                                      color={28,108,200}));
-  connect(bus.bus_pin, HVline_NU1.inp) annotation (Line(points={{3.875,9.12},
-          {3.875,10},{14.26,10},{14.26,10.7}},
-                                 color={28,108,200}));
-  connect(HVline_NU1.inp, shortCircuitShunt_NU.inp) annotation (Line(points={{14.26,
-          10.7},{14.26,-5.65},{3,-5.65},{3,-20.3}},           color={28,108,
-          200}));
-  connect(G1.inp, breaker.inp) annotation (Line(points={{-78,10},{-78,10.65},
-          {-75.78,10.65}},
-                        color={28,108,200}));
+  connect(Transformer.out, bus.bus_pin) annotation (Line(points={{-10,9.75},{-10,
+          9.12},{3.875,9.12}}, color={28,108,200}));
+  connect(bus.bus_pin, HVline.inp) annotation (Line(points={{3.875,9.12},{3.875,
+          10},{14.26,10},{14.26,10.7}}, color={28,108,200}));
+  connect(HVline.inp, shortCircuitShunt_NU.inp) annotation (Line(points={{14.26,
+          10.7},{14.26,-5.65},{3,-5.65},{3,-20.3}}, color={28,108,200}));
+  connect(G.inp, breaker.inp) annotation (Line(points={{-78,10},{-78,10.65},{-75.78,
+          10.65}}, color={28,108,200}));
   connect(breaker.out, node_1.bus_pin) annotation (Line(points={{-54,10.65},
           {-54,9.12},{-46.125,9.12}},color={28,108,200}));
   annotation (Documentation(info="<html>

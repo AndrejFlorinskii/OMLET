@@ -4,7 +4,7 @@ model SMIB_eq_motion_IB_simple
   parameter Boolean globalDisplay_U = true;
   parameter Boolean globalDisplay_S = true;
 
-  OMLET.Basic.Generators.Infinite_bus_simple G2(
+  OMLET.Basic.Generators.Infinite_bus_simple IB(
     Mtmax=1.1,
     Mtmin=-1.1,
     Ut=330,
@@ -65,7 +65,7 @@ model SMIB_eq_motion_IB_simple
     Bline2=170,
     displayPowerFlow=globalDisplay_S)
     annotation (Placement(transformation(extent={{14,-46},{40,-10}})));
-  Basic.Generators.Equation_motion_grid G1(
+  Basic.Generators.Equation_motion_grid G(
     Ut=20.5,
     X1d_p=0.241,
     Mtmax=1.1,
@@ -73,8 +73,8 @@ model SMIB_eq_motion_IB_simple
     Sigma=0.0475,
     Tauc=0.08,
     displayPowerFlow=true,
-    Sbaz=G1.G.sysData.Sbaz,
-    fbaz=G1.G.sysData.fbaz,
+    Sbaz=G.G.sysData.Sbaz,
+    fbaz=G.G.sysData.fbaz,
     cosfi_nom=0.8,
     Pnom=500,
     Ugnom=20,
@@ -85,21 +85,21 @@ model SMIB_eq_motion_IB_simple
     annotation (Placement(transformation(extent={{-88,-4},{-62,22}})));
 equation
   // the formula of the derivative of the angle
-  der(delta_G1_G2) = G2.G.Wc*(G2.G.s - G1.G.s);
+  der(delta_G1_G2) =IB.G.Wc*(IB.G.s - G.G.s);
 
   // the equations of the relation of power and mutual angles
-  G2.G.DeltaIJ = 0;
-  G1.G.DeltaIJ = delta_G1_G2;
+  IB.G.DeltaIJ = 0;
+  G.G.DeltaIJ = delta_G1_G2;
 
   // equating of basis slip to G2 generator's slip
-  G1.G.Ssys = G2.G.s;
-  G2.G.Ssys = G2.G.s;
+  G.G.Ssys = IB.G.s;
+  IB.G.Ssys =IB.G.s;
 
   connect(node_1.bus_pin, Transformer.inp) annotation (Line(points={{-46.125,
           9.12},{-46.125,9.75},{-36,9.75}}, color={28,108,200}));
   connect(Line_1.out, node_3.bus_pin) annotation (Line(points={{40,10.7},{40,
           10},{48,10},{48,9.12},{49.875,9.12}}, color={28,108,200}));
-  connect(node_3.bus_pin, G2.inp) annotation (Line(points={{49.875,9.12},{
+  connect(node_3.bus_pin,IB. inp) annotation (Line(points={{49.875,9.12},{
           49.875,10},{68,10}},
                         color={28,108,200}));
   connect(Transformer.out, node_2.bus_pin) annotation (Line(points={{-10,9.75},
@@ -112,7 +112,7 @@ equation
     annotation (Line(points={{40,-25.3},{40,10.7}}, color={28,108,200}));
   connect(shortCircuitShunt_NU.inp, Transformer.out) annotation (Line(points=
           {{-9,-18.3},{-10,-18.3},{-10,9.75}}, color={28,108,200}));
-  connect(G1.inp, node_1.bus_pin) annotation (Line(points={{-62,9},{-56,9},{-56,
+  connect(G.inp, node_1.bus_pin) annotation (Line(points={{-62,9},{-56,9},{-56,
           9.12},{-46.125,9.12}}, color={28,108,200}));
   annotation (Documentation(info="<html>
 <p>Calssical model of the simpliest power energy system, which is used to study the basics of transient processes. </p>

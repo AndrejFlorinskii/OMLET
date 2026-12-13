@@ -21,8 +21,6 @@ model SM_with_AVR_SD
   parameter Real X2d_p=0.2337 "D-axis subtransient reactance, p.u.";
   parameter Real X1d_p=0.3016 "D-axis transient reactance, p.u.";
   parameter Real Td0=10 "D-axis transient time constant, s";
-  parameter Real T2d_p=0.02 "D-axis subtransient time constant, s";
-  parameter Real T2q_p=0.05 "Q-axis subtransient time constant, s";
   parameter Real Sigma=0.0475 "Turbine statism coefficient, p.u.";
   parameter Real TauC_up=0.8 "Time constant of servo motor while valving control, s";
   parameter Real TregOff=50 "Turbine speed regulator off-time, s";
@@ -70,8 +68,8 @@ model SM_with_AVR_SD
     X2q_p=X2q_p,
     Tj_p=Tj_p,
     Td0=Td0,
-    T2d_p=T2d_p,
-    T2q_p=T2q_p,
+    T2d0_p=T2d0_p,
+    T2q0_p=T2q0_p,
     Sigma=Sigma,
     TauC_up=TauC_up,
     TregOff=TregOff,
@@ -88,7 +86,7 @@ model SM_with_AVR_SD
     Kemin=Kemin)
     annotation (Placement(transformation(extent={{-16,-58},{76,40}})));
 
-  parameter Real fbaz=G.sysData.fbaz "Bazic frequency, Hz";
+  parameter Real fbaz=sysData.fbaz "Bazic frequency, Hz";
   parameter Data.PQ_CapabilityTable pq_table=OMLET.Data.TVV_500_2;
   Excitation_systems.Regulators.AVR_SD AVR(
     K0u=K0u,
@@ -99,13 +97,10 @@ model SM_with_AVR_SD
     Uforc=Uforc,
     Udeforc=Udeforc,
     Tforcedelay=Tforcedelay,
-    DL0=DL0,
-    Qgen=G.Qgen,
-    Qmax=G.Qmax,
-    Qmin=G.Qmin,
-    inService=inService) annotation (Placement(transformation(extent={{
+    DL0=DL0)             annotation (Placement(transformation(extent={{
             -128,-30},{-50,46}})));
-  parameter Boolean inService=true "Excitation limiter condition";
+  parameter Real T2d0_p=0.02 "D-axis subtransient time constant, s";
+  parameter Real T2q0_p=0.05 "Q-axis subtransient time constant, s";
 equation
 
   connect(G.Stator_pin, inp) annotation (Line(points={{76,-9},{76,-10},{86,
@@ -120,24 +115,24 @@ equation
       color={255,255,0},
       thickness=0.5));
   connect(G.dIf_pin, AVR.dif1_pin) annotation (Line(
-      points={{42.88,40},{42.88,64},{-140,64},{-140,-16.32},{-128.325,-16.32}},
+      points={{42.88,40},{42.88,64},{-140,64},{-140,-12.52},{-128.325,-12.52}},
       color={255,255,0},
       thickness=0.5));
 
   connect(G.dWf_pin, AVR.dfU_pin) annotation (Line(
-      points={{30,40},{30,60},{-138,60},{-138,-7.2},{-128.325,-7.2}},
+      points={{30,40},{30,60},{-138,60},{-138,-0.36},{-128.325,-0.36}},
       color={255,255,0},
       thickness=0.5));
   connect(G.dWu_pin, AVR.dfsys_pin) annotation (Line(
-      points={{18.04,40},{18.04,56},{-136,56},{-136,4.2},{-128.325,4.2}},
+      points={{18.04,40},{18.04,56},{-136,56},{-136,13.32},{-128.325,13.32}},
       color={255,255,0},
       thickness=0.5));
   connect(G.dUtr_pin, AVR.dV_pin) annotation (Line(
-      points={{5.16,40},{5.16,52},{-134,52},{-134,27},{-128.325,27}},
+      points={{5.16,40},{5.16,52},{-134,52},{-134,42.2},{-128.325,42.2}},
       color={255,255,0},
       thickness=0.5));
   connect(AVR.dV1_pin, AVR.dV_pin) annotation (Line(
-      points={{-128.325,15.6},{-128.325,27}},
+      points={{-128.325,23.96},{-128.325,42.2}},
       color={255,255,0},
       thickness=0.5));
   annotation (

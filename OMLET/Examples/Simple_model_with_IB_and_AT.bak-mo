@@ -32,8 +32,8 @@ model Simple_model_with_IB_and_AT
     X2d_p=0.235,
     X1d_p=0.355,
     Td0=9.2,
-    T2d_p=0.04,
-    T2q_p=0.5,
+    T2d0_p=0.02,
+    T2q0_p=0.05,
     Sigma=0.0475,
     K0u=-10,
     Uforc=0.85,
@@ -118,17 +118,18 @@ model Simple_model_with_IB_and_AT
     n_step=0,
     Unom_HV=340,
     Unom_MV=115,
-    Rline_HV=1,
-    Xline_HV=58,
-    Rline_MV=0.32,
-    Xline_MV=-2.5,
-    Rline_LV=2.8,
-    Xline_LV=130) annotation (Placement(transformation(
+    Rtrans_HV=1,
+    Xtrans_HV=58,
+    Btrans_HV=20,
+    Rtrans_MV=0.32,
+    Xtrans_MV=-2.5,
+    Rtrans_LV=2.8,
+    Xtrans_LV=130)
+                  annotation (Placement(transformation(
         extent={{-12,-12},{12,12}},
         rotation=180,
         origin={-26,10})));
   Basic.Shunts.Constant_Conductivity_Load Constant_Conductivity_Load_NU1(
-    Unom=10,
     Pn=10,
     Qn=1,
     displayPowerFlow=globalDisplay_S)
